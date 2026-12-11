@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 import { LegalPage, type LegalSection } from '../components/legal/LegalPage.tsx'
-import { byokLimits, plans } from '../data/plans.ts'
+import { byokLimits, plans, trial } from '../data/plans.ts'
 import { links } from '../data/site.ts'
-import { count, usd } from '../i18n/format.ts'
+import { count, eur, usd } from '../i18n/format.ts'
 
 // Prices, budgets, and limits come from src/data/plans.ts, which mirrors the
 // backend's defaults. The [[…]] fields are the owner's to fill in, and the whole
@@ -10,9 +10,10 @@ import { count, usd } from '../i18n/format.ts'
 
 const planRows = plans.map((plan) => ({
   name: { week: 'Week', month: 'Month', year: 'Year' }[plan.id],
+  card: plan.eur === null ? 'Not sold by card' : eur(plan.eur, 'en'),
   stars: count(plan.stars, 'en'),
   period: `${plan.days} days${plan.renews ? ', renews every 30 days until you cancel' : ''}`,
-  budget: `${usd(plan.budget, 'en')} of model costs${plan.refillsMonthly ? ' every 30 days' : ''}`,
+  budget: `${usd(plan.budget, 'en')} of model costs${plan.cap ? `, at most ${usd(plan.cap, 'en')} in each 30 days` : ''}`,
 }))
 
 const sections: LegalSection[] = [
@@ -24,8 +25,8 @@ const sections: LegalSection[] = [
         <p>
           allay.chat is run by Pavel Erokhin Viktorovich, in Spain, reachable at{' '}
           <a href="mailto:personal@mairwunnx.com">personal@mairwunnx.com</a> (“we”). These terms
-          cover the hosted Allay backend at allay.chat and the payment bot @AllayChatBot (“the
-          service”), used through the Allay plugin on a Minecraft server.
+          cover the hosted Allay backend at allay.chat, its payment pages, and the payment bot
+          @AllayChatBot (“the service”), used through the Allay plugin on a Minecraft server.
         </p>
         <p>
           The plugin and Allay Server are open-source software under the MIT license. Running them
@@ -65,11 +66,19 @@ const sections: LegalSection[] = [
           once. The provider’s address must be public and use https. We use your key only for the
           answer it was sent with and never store it.
         </p>
+        <h3>A trial</h3>
+        <p>
+          A new server’s first question on our models starts a trial: {usd(trial.budget, 'en')} of
+          model costs for {trial.days} days, with no payment. One server gets one trial. A new
+          license on a server that already had one, recognised by its address or by a similar name
+          and description, shares that trial instead of starting another. When many servers try
+          Allay at once, a new trial may have to wait, and the plugin says when to come back.
+        </p>
         <h3>A subscription</h3>
         <p>
-          The service answers on our own key and models, which we choose and may change. You pay in
-          Telegram Stars through @AllayChatBot after running <code>/allay link</code>. The prices
-          and limits today:
+          The service answers on our own key and models, which we choose and may change. After
+          running <code>/allay link</code>, you pay by card on allay.chat or in Telegram Stars
+          through @AllayChatBot. The prices and limits today, card prices with VAT included:
         </p>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling box needs focus so a keyboard can scroll it */}
         <div className="table-scroll" tabIndex={0}>
@@ -77,6 +86,7 @@ const sections: LegalSection[] = [
             <thead>
               <tr>
                 <th scope="col">Plan</th>
+                <th scope="col">Card</th>
                 <th scope="col">Stars</th>
                 <th scope="col">Period</th>
                 <th scope="col">Limit</th>
@@ -86,6 +96,7 @@ const sections: LegalSection[] = [
               {planRows.map((row) => (
                 <tr key={row.name}>
                   <td>{row.name}</td>
+                  <td>{row.card}</td>
                   <td>{row.stars}</td>
                   <td>{row.period}</td>
                   <td>{row.budget}</td>
@@ -95,8 +106,16 @@ const sections: LegalSection[] = [
           </table>
         </div>
         <p>
-          The price the bot shows when you pay is the one that applies. A change of prices never
-          touches a period you already paid for.
+          The price shown at checkout or in the bot when you pay is the one that applies. A change
+          of prices never touches a period you already paid for.
+        </p>
+        <h3>Paying by card</h3>
+        <p>
+          Card payments go through Polar Software, Inc. (Delaware, USA), our online reseller and
+          merchant of record. Polar sells you the subscription under its{' '}
+          <a href="https://polar.sh/legal/checkout-buyer-terms">buyer terms</a>, charges your card,
+          adds VAT or sales tax where due (included in the price), and sends the receipt by email.
+          These terms still govern the service itself.
         </p>
       </>
     ),
@@ -116,10 +135,14 @@ const sections: LegalSection[] = [
           Operators see how much is used as a percentage in <code>/allay status</code>.
         </li>
         <li>
-          A payment during a period adds its limit at once and moves the end date. A year’s limit
-          refills every 30 days; what’s left of one window doesn’t carry over to the next.
+          A payment during a period adds its limit at once and moves the end date. A year’s whole
+          limit is open from the first day, but it spends at most two months’ worth in each 30 days
+          from the purchase, so a year lasts the year.
         </li>
-        <li>There’s no free trial: a server pays before its first hosted question.</li>
+        <li>
+          A trial ends when its budget is spent or its days run out, whichever comes first. Then
+          hosted answers pause until you pay.
+        </li>
         <li>
           The license in <code>plugins/Allay/license.key</code> is what identifies your
           subscription. Keep it secret: whoever has it can use your subscription.
@@ -133,17 +156,19 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          A monthly plan renews every 30 days through Telegram until you stop it in @AllayChatBot or
-          in Telegram. The week and year plans don’t renew. A subscription you cancel runs until the
-          end of the period you paid for.
+          A monthly plan renews every 30 days until you stop it: by card in Polar’s customer portal
+          (allay.chat links to it after <code>/allay link</code>, and Polar’s receipt email does
+          too), in Stars in @AllayChatBot or in Telegram. The week and year plans don’t renew. A
+          subscription you cancel runs until the end of the period you paid for.
         </p>
         <p>
           <strong>Right of withdrawal.</strong> If you’re a consumer in the European Union, you may
           withdraw from a purchase within 14 days without giving a reason. Write to{' '}
           <a href="mailto:personal@mairwunnx.com">personal@mairwunnx.com</a> or to @AllayChatBot
-          with the date of the payment. Because the service starts at once at your request, a
-          withdrawal returns the Stars minus the share of the period’s limit already used. Refunds
-          go back to the Telegram account that paid, as Stars.
+          with the date of the payment, and the order number for a card payment. Because the service
+          starts at once at your request, a withdrawal returns the price minus the share of the
+          period’s limit already used. A card payment is refunded through Polar to the card that
+          paid, Stars to the Telegram account that paid.
         </p>
         <p>
           Outside the withdrawal period, we refund a period we couldn’t serve because of our own
@@ -348,12 +373,12 @@ export function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
-      updated="Last updated: 23 October 2026"
+      updated="Last updated: 11 December 2026"
       intro={
         <p>
           These terms are for server operators who connect a Minecraft server to allay.chat, with
-          their own key or a subscription. They’re written to be read; if anything is unclear, ask
-          us.
+          their own key, on a trial, or with a subscription. They’re written to be read; if anything
+          is unclear, ask us.
         </p>
       }
       sections={sections}

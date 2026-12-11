@@ -57,7 +57,7 @@ const legalPages: PageMeta[] = [
     path: '/terms/',
     title: 'Terms of service – Allay',
     description:
-      'The terms for using the hosted Allay backend at allay.chat: your own key, subscriptions in Telegram Stars, and fair use.',
+      'The terms for using the hosted Allay backend at allay.chat: your own key, the trial, subscriptions by card or in Telegram Stars, and fair use.',
     lang: 'en',
   },
 ]
