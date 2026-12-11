@@ -173,6 +173,8 @@ export type Copy = {
     /** With {days}. */
     period: string
     renews: string
+    /** A plan that renews only when paid by card. */
+    renewsByCard: string
     /** With {budget}. */
     budget: string
     /** A year's limit, with {budget} and {cap}, the most it spends in each 30 days. */

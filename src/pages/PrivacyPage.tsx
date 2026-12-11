@@ -103,8 +103,8 @@ const sections: LegalSection[] = [
             </tr>
             <tr>
               <td>
-                Licenses, payments, the payer’s Telegram user id, and Polar’s ids of a card
-                subscription
+                Licenses, payments, the payer’s Telegram user id, and for a card subscription
+                Polar’s ids and the payer’s email
               </td>
               <td>Subscriptions, refunds, accounting</td>
               <td>While the license exists, then as Spanish law requires (six years)</td>
@@ -316,10 +316,12 @@ const sections: LegalSection[] = [
           the subscription as our merchant of record and collects what a sale needs: your email,
           name, billing address, and card, which its payment processor Stripe handles. We never see
           your card. Polar tells us the ids of the order, the subscription, and you as its customer,
-          the plan, the amount, the date, whether it renews, and any refund or chargeback, and we
-          keep those with your license. We don’t keep your email. If you lose your license and move
-          a subscription to a new one, you type the email and the order number from Polar’s receipt
-          on allay.chat: we ask Polar whether they match and keep neither.
+          your email, the plan, the amount, the date, whether it renews, and any refund or
+          chargeback, and we keep those with your license. We use your email to find your
+          subscription when you lose your license and move it to a new one (you type the email and
+          the order number from Polar’s receipt on allay.chat), and to tell you about the service
+          when these terms or a breach require it. We never send you advertising. The email goes
+          when the license is deleted.
         </p>
         <p>
           We need this to provide the subscription (Art. 6(1)(b) GDPR) and keep payment records as
@@ -486,9 +488,9 @@ const sections: LegalSection[] = [
         <p>
           US state privacy laws, such as California’s CCPA as amended by the CPRA, give you rights
           over personal information. In their terms, we collect identifiers (a Minecraft UUID and
-          name, a Telegram user id, Polar’s customer id, the address a server connects from), what a
-          player asks and what Allay reads in the game for them, and records of payments, for the
-          purposes and as long as this page says.
+          name, a Telegram user id, a card payer’s email and Polar customer id, the address a server
+          connects from), what a player asks and what Allay reads in the game for them, and records
+          of payments, for the purposes and as long as this page says.
         </p>
         <ul>
           <li>

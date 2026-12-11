@@ -19,12 +19,23 @@ export type Plan<Id extends string = PlanId> = {
   cap?: number
   /** A subscription that renews every 30 days, in Stars and by card. */
   renews: boolean
+  /** Renews by itself when paid by card, never in Stars (a year: every 365 days). */
+  renewsByCard?: boolean
 }
 
 export const plans: Plan[] = [
   { id: 'week', stars: 150, eur: null, days: 7, budget: 0.75, renews: false },
   { id: 'month', stars: 500, eur: 7, days: 30, budget: 3, renews: true },
-  { id: 'year', stars: 5000, eur: 70, days: 365, budget: 36, cap: 6, renews: false },
+  {
+    id: 'year',
+    stars: 5000,
+    eur: 70,
+    days: 365,
+    budget: 36,
+    cap: 6,
+    renews: false,
+    renewsByCard: true,
+  },
 ]
 
 /**
@@ -41,7 +52,16 @@ export const soloReleaseDays = 30
 export const soloPlans: Plan<SoloPlanId>[] = [
   { id: 'solo_week', stars: 50, eur: null, days: 7, budget: 0.25, renews: false },
   { id: 'solo_month', stars: 150, eur: 3, days: 30, budget: 1, renews: true },
-  { id: 'solo_year', stars: 1500, eur: 25, days: 365, budget: 12, cap: 2, renews: false },
+  {
+    id: 'solo_year',
+    stars: 1500,
+    eur: 25,
+    days: 365,
+    budget: 12,
+    cap: 2,
+    renews: false,
+    renewsByCard: true,
+  },
 ]
 
 /** A new license's trial on the backend's models (TRIAL_BUDGET, TRIAL_DAYS, Allay Server 6.37). */

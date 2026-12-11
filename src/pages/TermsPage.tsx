@@ -12,7 +12,7 @@ const planRows = plans.map((plan) => ({
   name: { week: 'Week', month: 'Month', year: 'Year' }[plan.id],
   card: plan.eur === null ? 'Not sold by card' : eur(plan.eur, 'en'),
   stars: count(plan.stars, 'en'),
-  period: `${plan.days} days${plan.renews ? ', renews every 30 days until you cancel' : ''}`,
+  period: `${plan.days} days${plan.renews ? ', renews every 30 days until you cancel' : ''}${plan.renewsByCard ? ', by card renews every 365 days until you cancel' : ''}`,
   budget: `${usd(plan.budget, 'en')} of model costs${plan.cap ? `, at most ${usd(plan.cap, 'en')} in each 30 days` : ''}`,
 }))
 
@@ -156,10 +156,12 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          A monthly plan renews every 30 days until you stop it: by card in Polar’s customer portal
-          (allay.chat links to it after <code>/allay link</code>, and Polar’s receipt email does
-          too), in Stars in @AllayChatBot or in Telegram. The week and year plans don’t renew. A
-          subscription you cancel runs until the end of the period you paid for.
+          A monthly plan renews every 30 days until you stop it. A year bought by card renews every
+          365 days, a year in Stars doesn’t, and a week never does. Stop a card subscription in
+          Polar’s customer portal (allay.chat links to it after <code>/allay link</code>, and
+          Polar’s receipt email does too), a Stars one in @AllayChatBot or in Telegram. Polar emails
+          you before a year renews. A subscription you cancel runs until the end of the period you
+          paid for.
         </p>
         <p>
           <strong>Right of withdrawal.</strong> If you’re a consumer in the European Union, you may

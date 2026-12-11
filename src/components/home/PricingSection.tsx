@@ -110,6 +110,7 @@ function PlanList({
             <span className={styles.planDetail}>
               {fill(copy.period, { days: plan.days })}
               {plan.renews && `, ${copy.renews}`}
+              {plan.renewsByCard && `, ${copy.renewsByCard}`}
               <br />
               {fill(plan.cap ? copy.budgetCapped : copy.budget, {
                 budget: usd(plan.budget, locale),

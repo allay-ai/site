@@ -548,6 +548,7 @@ export const en: Copy = {
     plans: { week: 'Week', month: 'Month', year: 'Year' },
     period: '{days} days',
     renews: 'renews by itself',
+    renewsByCard: 'renews by itself by card',
     budget: '{budget} of model costs',
     budgetCapped: '{budget} of model costs, at most {cap} in each 30 days',
     soloNote: `A singleplayer or LAN world with the Fabric or NeoForge mod, no cheats needed. It answers you alone; its payer can hand it on once every ${soloReleaseDays} days.`,

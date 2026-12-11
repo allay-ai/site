@@ -546,6 +546,7 @@ export const ru: Copy = {
     plans: { week: 'Неделя', month: 'Месяц', year: 'Год' },
     period: '{days} дней',
     renews: 'продлевается сама',
+    renewsByCard: 'картой продлевается сама',
     budget: '{budget} на стоимость модели',
     budgetCapped: '{budget} на стоимость модели, не больше {cap} за каждые 30 дней',
     soloNote: `Одиночный мир или мир по LAN с модом для Fabric или NeoForge, читы не нужны. Отвечает только вам; тот, кто платит, может передать лицензию раз в ${soloReleaseDays} дней.`,

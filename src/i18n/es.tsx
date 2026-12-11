@@ -557,6 +557,7 @@ export const es: Copy = {
     plans: { week: 'Semana', month: 'Mes', year: 'Año' },
     period: '{days} días',
     renews: 'se renueva sola',
+    renewsByCard: 'con tarjeta se renueva sola',
     budget: '{budget} en costes del modelo',
     budgetCapped: '{budget} en costes del modelo, como mucho {cap} cada 30 días',
     soloNote: `Un mundo individual o LAN con el mod para Fabric o NeoForge, sin trucos. Responde solo a ti; quien paga puede pasarla a otro jugador una vez cada ${soloReleaseDays} días.`,
