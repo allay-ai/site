@@ -1,18 +1,19 @@
 import { Link } from 'react-router-dom'
 import {
   byokLimits,
+  cheapestEur,
+  cheapestStars,
   plans,
+  questionsFor,
   retention,
   soloOnSale,
   soloPlans,
   soloReleaseDays,
+  trial,
 } from '../data/plans.ts'
 import { links, modsShipped } from '../data/site.ts'
-import { count } from './format.ts'
+import { count, eur, usd } from './format.ts'
 import type { Copy } from './types.ts'
-
-/** The lowest price among some plans, in Stars. */
-const cheapest = (list: { stars: number }[]) => Math.min(...list.map((plan) => plan.stars))
 
 export const en: Copy = {
   htmlLang: 'en',
@@ -509,6 +510,11 @@ export const en: Copy = {
     title: 'Pay for the model, nothing else',
     lead: 'Every answer costs money at the model’s provider. Your server picks who pays.',
     routes: {
+      trial: {
+        name: 'Trial',
+        price: 'Free',
+        line: `A new server gets ${usd(trial.budget, 'en')} of model costs for ${trial.days} days on our key, about ${questionsFor(trial.budget)} questions. No card, no Telegram.`,
+      },
       byok: {
         name: 'Your own key',
         price: 'Free',
@@ -522,7 +528,7 @@ export const en: Copy = {
       },
       hosted: {
         name: 'Subscription',
-        line: 'Our key and our models, paid in Telegram Stars.',
+        line: 'Our key and our models. Pay by card on allay.chat or in Telegram Stars.',
       },
       solo: {
         name: 'Solo',
@@ -536,26 +542,28 @@ export const en: Copy = {
       },
     },
     from: 'from',
+    byCard: 'by card',
     serverTitle: 'For a server',
     soloTitle: 'Solo, for your own world',
     plans: { week: 'Week', month: 'Month', year: 'Year' },
     period: '{days} days',
     renews: 'renews by itself',
     budget: '{budget} of model costs',
-    budgetMonthly: '{budget} of model costs every 30 days',
+    budgetCapped: '{budget} of model costs, at most {cap} in each 30 days',
     soloNote: `A singleplayer or LAN world with the Fabric or NeoForge mod, no cheats needed. It answers you alone; its payer can hand it on once every ${soloReleaseDays} days.`,
     steps: [
+      'Install Allay: questions work at once, on the trial',
       <>
-        Run <code>/allay link</code> as an operator or in your own world
+        Run <code>/allay link</code> as an operator or in your own world, and open the link
       </>,
       <>
-        Pay in <a href={links.bot}>@AllayChatBot</a> on Telegram
+        Pay by card on allay.chat, or in Stars in <a href={links.bot}>@AllayChatBot</a>
       </>,
       <>
         See the plan and its limit in <code>/allay status</code>
       </>,
     ],
-    cta: 'Open @AllayChatBot',
+    cta: 'Install Allay',
     more: (
       <>
         Need higher limits? Write to <a href={links.authorEmail}>personal@mairwunnx.com</a> or to{' '}
@@ -564,7 +572,8 @@ export const en: Copy = {
     ),
     how: [
       'The limit is money, not a number of questions: what your server’s questions really cost at the provider.',
-      'A typical question on the default model costs between $0.001 and $0.003. There’s no free trial.',
+      `A question on today’s model costs about $0.005, so a month buys about ${questionsFor(plans[1].budget)} questions.`,
+      'By card, Polar sells the subscription as our reseller, VAT included, and you cancel it in Polar’s customer portal. Telegram is only for Stars.',
     ],
   },
   faq: {
@@ -580,10 +589,14 @@ export const en: Copy = {
         question: 'What does it cost?',
         answer: (
           <>
-            Nothing on allay.chat with your own AI key. A subscription for a server starts at{' '}
-            {cheapest(plans)} ⭐ a week
+            Nothing on allay.chat with your own AI key. A new server tries our models free for{' '}
+            {trial.days} days. A subscription for a server costs {eur(cheapestEur(plans), 'en')} a
+            month by card, or from {cheapestStars(plans)} ⭐ a week in Stars
             {soloOnSale && (
-              <>, and Solo, for the mod in your own world, at {cheapest(soloPlans)} ⭐</>
+              <>
+                , and Solo, for the mod in your own world, from {eur(cheapestEur(soloPlans), 'en')}{' '}
+                or {cheapestStars(soloPlans)} ⭐
+              </>
             )}
             . Your own backend is free. See <Link to="/#pricing">pricing</Link>.
           </>

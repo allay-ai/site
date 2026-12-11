@@ -1,8 +1,14 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { type Plan, type PlanId, plans, soloOnSale, soloPlans } from '../../data/plans.ts'
-import { links } from '../../data/site.ts'
-import { count, usd } from '../../i18n/format.ts'
+import {
+  cheapestEur,
+  type Plan,
+  type PlanId,
+  plans,
+  soloOnSale,
+  soloPlans,
+} from '../../data/plans.ts'
+import { count, eur, usd } from '../../i18n/format.ts'
 import { fill } from '../../i18n/index.ts'
 import type { Locale } from '../../i18n/locales.ts'
 import type { Copy } from '../../i18n/types.ts'
@@ -18,6 +24,29 @@ function Stars({ stars, locale }: { stars: number; locale: Locale }) {
         ⭐
       </span>
       <span className="visually-hidden">Telegram Stars</span>
+    </span>
+  )
+}
+
+/** A plan's prices: by card in euros where it's sold by card, and in Stars. */
+function Prices({
+  plan,
+  copy,
+  locale,
+}: {
+  plan: Plan<string>
+  copy: Copy['pricing']
+  locale: Locale
+}) {
+  return (
+    <span className={styles.prices}>
+      {plan.eur !== null && (
+        <span className={styles.eur}>
+          {eur(plan.eur, locale)}
+          <span className="visually-hidden"> {copy.byCard}</span>
+        </span>
+      )}
+      <Stars stars={plan.stars} locale={locale} />
     </span>
   )
 }
@@ -82,11 +111,12 @@ function PlanList({
               {fill(copy.period, { days: plan.days })}
               {plan.renews && `, ${copy.renews}`}
               <br />
-              {fill(plan.refillsMonthly ? copy.budgetMonthly : copy.budget, {
+              {fill(plan.cap ? copy.budgetCapped : copy.budget, {
                 budget: usd(plan.budget, locale),
+                cap: usd(plan.cap ?? 0, locale),
               })}
             </span>
-            <Stars stars={plan.stars} locale={locale} />
+            <Prices plan={plan} copy={copy} locale={locale} />
           </li>
         ))}
       </ul>
@@ -95,8 +125,6 @@ function PlanList({
   )
 }
 
-const cheapest = (list: { stars: number }[]) => Math.min(...list.map((plan) => plan.stars))
-
 export function PricingSection({ copy, locale }: { copy: Copy; locale: Locale }) {
   const { pricing } = copy
   const { routes } = pricing
@@ -104,21 +132,22 @@ export function PricingSection({ copy, locale }: { copy: Copy; locale: Locale })
   return (
     <Section id="pricing" title={pricing.title} lead={pricing.lead}>
       <ul className={styles.routes}>
-        <Route name={routes.byok.name} price={routes.byok.price} line={routes.byok.line} />
+        <Route name={routes.trial.name} price={routes.trial.price} line={routes.trial.line} />
         <Route
           name={routes.hosted.name}
           from={pricing.from}
-          price={<Stars stars={cheapest(plans)} locale={locale} />}
+          price={eur(cheapestEur(plans), locale)}
           line={routes.hosted.line}
         />
         {soloOnSale && (
           <Route
             name={routes.solo.name}
             from={pricing.from}
-            price={<Stars stars={cheapest(soloPlans)} locale={locale} />}
+            price={eur(cheapestEur(soloPlans), locale)}
             line={routes.solo.line}
           />
         )}
+        <Route name={routes.byok.name} price={routes.byok.price} line={routes.byok.line} />
         <Route
           id="self-hosting"
           name={routes.self.name}
@@ -147,7 +176,7 @@ export function PricingSection({ copy, locale }: { copy: Copy; locale: Locale })
           ))}
         </ol>
         <div className={styles.payAction}>
-          <a className={styles.cta} href={links.bot}>
+          <a className={styles.cta} href="#install">
             {pricing.cta}
           </a>
         </div>

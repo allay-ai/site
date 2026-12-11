@@ -14,6 +14,14 @@ export function count(value: number, locale: FormatLocale): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, groupSeparator[locale])
 }
 
+/** Euros, whole or with cents: €7 in English, 7 € in Russian and Spanish. */
+export function eur(amount: number, locale: FormatLocale): string {
+  const number = Number.isInteger(amount)
+    ? count(amount, locale)
+    : amount.toFixed(2).replace('.', decimalSeparator[locale])
+  return locale === 'en' ? `€${number}` : `${number}\u00a0€`
+}
+
 /** US dollars with cents: $0.75 in English, 0,75 $ in Russian and Spanish. */
 export function usd(amount: number, locale: FormatLocale): string {
   const number = amount.toFixed(2).replace('.', decimalSeparator[locale])

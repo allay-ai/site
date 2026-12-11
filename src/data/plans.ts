@@ -1,7 +1,7 @@
 // The hosted backend's prices and limits. They mirror the defaults of
-// PLAN_*_STARS, PLAN_*_BUDGET, and BYOK_* in allay-ai/server
-// (src/features/settings/settings.definitions.ts and the wiki's “Who pays for
-// the model”). When the backend's numbers change, change these with them.
+// PLAN_*_STARS, PLAN_*_EUR, PLAN_*_BUDGET, PLAN_*_TOTAL, TRIAL_*, and BYOK_* in
+// allay-ai/server (src/features/settings/settings.definitions.ts and the wiki's
+// “Who pays for the model”). When the backend's numbers change, change these with them.
 
 export type PlanId = 'week' | 'month' | 'year'
 
@@ -10,19 +10,21 @@ export type SoloPlanId = 'solo_week' | 'solo_month' | 'solo_year'
 export type Plan<Id extends string = PlanId> = {
   id: Id
   stars: number
+  /** The price by card through Polar, in euros with VAT; null where the plan isn't sold by card. */
+  eur: number | null
   days: number
-  /** US dollars of model costs per budget window. */
+  /** US dollars of model costs for the whole period. */
   budget: number
-  /** A year refills its budget every 30 days; the others have one window. */
-  refillsMonthly: boolean
-  /** Paid as a Telegram Stars subscription that renews every 30 days. */
+  /** A year spends at most this much in each 30 days from the purchase (PLAN_YEAR_BUDGET). */
+  cap?: number
+  /** A subscription that renews every 30 days, in Stars and by card. */
   renews: boolean
 }
 
 export const plans: Plan[] = [
-  { id: 'week', stars: 150, days: 7, budget: 0.75, refillsMonthly: false, renews: false },
-  { id: 'month', stars: 500, days: 30, budget: 3, refillsMonthly: false, renews: true },
-  { id: 'year', stars: 10_000, days: 365, budget: 6, refillsMonthly: true, renews: false },
+  { id: 'week', stars: 150, eur: null, days: 7, budget: 0.75, renews: false },
+  { id: 'month', stars: 500, eur: 7, days: 30, budget: 3, renews: true },
+  { id: 'year', stars: 5000, eur: 70, days: 365, budget: 36, cap: 6, renews: false },
 ]
 
 /**
@@ -37,10 +39,30 @@ export const soloOnSale = true
 export const soloReleaseDays = 30
 
 export const soloPlans: Plan<SoloPlanId>[] = [
-  { id: 'solo_week', stars: 50, days: 7, budget: 0.25, refillsMonthly: false, renews: false },
-  { id: 'solo_month', stars: 150, days: 30, budget: 1, refillsMonthly: false, renews: true },
-  { id: 'solo_year', stars: 3000, days: 365, budget: 2, refillsMonthly: true, renews: false },
+  { id: 'solo_week', stars: 50, eur: null, days: 7, budget: 0.25, renews: false },
+  { id: 'solo_month', stars: 150, eur: 3, days: 30, budget: 1, renews: true },
+  { id: 'solo_year', stars: 1500, eur: 25, days: 365, budget: 12, cap: 2, renews: false },
 ]
+
+/** A new license's trial on the backend's models (TRIAL_BUDGET, TRIAL_DAYS, Allay Server 6.37). */
+export const trial = { budget: 0.1, days: 7 } as const
+
+/**
+ * What a question cost on allay.chat when last measured (the backend's CLAUDE.md,
+ * “How the prices came about”). It turns budgets into questions for people and
+ * changes when the backend measures again.
+ */
+export const questionCost = 0.0052
+
+/** About how many questions some dollars buy today, to the nearest ten. */
+export const questionsFor = (budget: number) => Math.round(budget / questionCost / 10) * 10
+
+/** The lowest price among some plans, in Stars. */
+export const cheapestStars = (list: Plan<string>[]) => Math.min(...list.map((plan) => plan.stars))
+
+/** The lowest price among some plans by card, in euros. */
+export const cheapestEur = (list: Plan<string>[]) =>
+  Math.min(...list.flatMap((plan) => (plan.eur === null ? [] : [plan.eur])))
 
 /** What a server with its own key may ask of allay.chat. */
 export const byokLimits = { perMinute: 20, perDay: 2000, concurrent: 4 } as const

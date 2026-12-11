@@ -179,11 +179,31 @@
     grid-template-areas: 'name detail stars';
   }
 
-  .stars {
+  .prices {
     grid-area: stars;
     justify-self: end;
-    font-size: 24px;
   }
+}
+
+// A plan's prices one above the other: euros by card, then Stars, the smaller.
+.prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: @space-1;
+
+  .stars {
+    font-size: 16px;
+  }
+}
+
+.eur {
+  font-family: @font-pixel;
+  font-size: 24px;
+  line-height: 1;
+  white-space: nowrap;
+  color: @color-mc-text;
+  text-shadow: 2px 2px 0 @color-mc-shadow;
 }
 
 .planName {

@@ -155,15 +155,18 @@ export type Copy = {
   pricing: {
     title: string
     lead: string
-    /** The four ways to pay, one row each. */
+    /** The ways to use allay.chat, one row each: the trial first. */
     routes: {
+      trial: { name: string; price: string; line: ReactNode }
       byok: { name: string; price: string; line: ReactNode }
       hosted: { name: string; line: ReactNode }
       solo: { name: string; line: ReactNode }
       self: { name: string; price: string; line: ReactNode; cta: string }
     }
-    /** Before the cheapest plan's price in Stars. */
+    /** Before the cheapest plan's price by card. */
     from: string
+    /** After a price in euros, for screen readers. */
+    byCard: string
     serverTitle: string
     soloTitle: string
     plans: Record<PlanId, string>
@@ -172,10 +175,11 @@ export type Copy = {
     renews: string
     /** With {budget}. */
     budget: string
-    /** With {budget}. */
-    budgetMonthly: string
+    /** A year's limit, with {budget} and {cap}, the most it spends in each 30 days. */
+    budgetCapped: string
     soloNote: ReactNode
     steps: ReactNode[]
+    /** The button under the steps, to the install section. */
     cta: string
     /** Where to ask for higher limits. */
     more: ReactNode

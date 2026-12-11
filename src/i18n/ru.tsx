@@ -1,18 +1,19 @@
 import { Link } from 'react-router-dom'
 import {
   byokLimits,
+  cheapestEur,
+  cheapestStars,
   plans,
+  questionsFor,
   retention,
   soloOnSale,
   soloPlans,
   soloReleaseDays,
+  trial,
 } from '../data/plans.ts'
 import { links, modsShipped } from '../data/site.ts'
-import { count } from './format.ts'
+import { count, eur, usd } from './format.ts'
 import type { Copy } from './types.ts'
-
-/** The lowest price among some plans, in Stars. */
-const cheapest = (list: { stars: number }[]) => Math.min(...list.map((plan) => plan.stars))
 
 export const ru: Copy = {
   htmlLang: 'ru',
@@ -507,6 +508,11 @@ export const ru: Copy = {
     title: 'Платите только за модель',
     lead: 'Каждый ответ стоит денег у провайдера модели. Ваш сервер выбирает, кто за это платит.',
     routes: {
+      trial: {
+        name: 'Пробный период',
+        price: 'Бесплатно',
+        line: `Новый сервер получает ${usd(trial.budget, 'ru')} на стоимость модели на ${trial.days} дней на нашем ключе — около ${questionsFor(trial.budget)} вопросов. Без карты и без Telegram.`,
+      },
       byok: {
         name: 'Свой ключ',
         price: 'Бесплатно',
@@ -520,7 +526,7 @@ export const ru: Copy = {
       },
       hosted: {
         name: 'Подписка',
-        line: 'Наш ключ и наши модели, оплата в Telegram Stars.',
+        line: 'Наш ключ и наши модели. Оплата картой на allay.chat или в Telegram Stars.',
       },
       solo: {
         name: 'Solo',
@@ -534,26 +540,28 @@ export const ru: Copy = {
       },
     },
     from: 'от',
+    byCard: 'картой',
     serverTitle: 'Для сервера',
     soloTitle: 'Solo, для своего мира',
     plans: { week: 'Неделя', month: 'Месяц', year: 'Год' },
     period: '{days} дней',
     renews: 'продлевается сама',
     budget: '{budget} на стоимость модели',
-    budgetMonthly: '{budget} на стоимость модели каждые 30 дней',
+    budgetCapped: '{budget} на стоимость модели, не больше {cap} за каждые 30 дней',
     soloNote: `Одиночный мир или мир по LAN с модом для Fabric или NeoForge, читы не нужны. Отвечает только вам; тот, кто платит, может передать лицензию раз в ${soloReleaseDays} дней.`,
     steps: [
+      'Установите Allay: вопросы работают сразу, в пробном периоде',
       <>
-        Выполните <code>/allay link</code> оператором или в своём мире
+        Выполните <code>/allay link</code> оператором или в своём мире и откройте ссылку
       </>,
       <>
-        Оплатите в <a href={links.bot}>@AllayChatBot</a> в Telegram
+        Оплатите картой на allay.chat или звёздами в <a href={links.bot}>@AllayChatBot</a>
       </>,
       <>
         Проверьте тариф и лимит в <code>/allay status</code>
       </>,
     ],
-    cta: 'Открыть @AllayChatBot',
+    cta: 'Установить Allay',
     more: (
       <>
         Нужны лимиты выше? Напишите на <a href={links.authorEmail}>personal@mairwunnx.com</a> или{' '}
@@ -562,7 +570,8 @@ export const ru: Copy = {
     ),
     how: [
       'Лимит — это деньги, а не число вопросов: сколько вопросы вашего сервера на самом деле стоят у провайдера.',
-      'Обычный вопрос на модели по умолчанию стоит от $0,001 до $0,003. Пробного периода нет.',
+      `Вопрос на нынешней модели стоит около 0,005 $, так что месяца хватает примерно на ${questionsFor(plans[1].budget)} вопросов.`,
+      'Картой подписку продаёт Polar как наш реселлер, НДС уже в цене, а отменить её можно в портале клиента Polar. Telegram нужен только для звёзд.',
     ],
   },
   faq: {
@@ -578,10 +587,16 @@ export const ru: Copy = {
         question: 'Сколько это стоит?',
         answer: (
           <>
-            Со своим ключом ИИ на allay.chat — бесплатно. Подписка для сервера — от{' '}
-            {cheapest(plans)} ⭐ в неделю
-            {soloOnSale && <>, а Solo для мода в своём мире — от {cheapest(soloPlans)} ⭐</>}. Свой
-            бэкенд бесплатен. Подробнее — в разделе <Link to="/ru/#pricing">цены</Link>.
+            Со своим ключом ИИ на allay.chat — бесплатно. Новый сервер пробует наши модели бесплатно{' '}
+            {trial.days} дней. Подписка для сервера — {eur(cheapestEur(plans), 'ru')} в месяц картой
+            или от {cheapestStars(plans)} ⭐ в неделю звёздами
+            {soloOnSale && (
+              <>
+                , а Solo для мода в своём мире — от {eur(cheapestEur(soloPlans), 'ru')} или{' '}
+                {cheapestStars(soloPlans)} ⭐
+              </>
+            )}
+            . Свой бэкенд бесплатен. Подробнее — в разделе <Link to="/ru/#pricing">цены</Link>.
           </>
         ),
       },
