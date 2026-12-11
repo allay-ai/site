@@ -21,9 +21,10 @@ const sections: LegalSection[] = [
           who asks.
         </p>
         <p>
-          “Allay” here means the hosted backend at allay.chat, this website, and the Telegram bot
-          @AllayChatBot. The Allay plugin and Allay Server are open-source software. When you run
-          your own backend, it sends nothing to us, and you are the controller for what it keeps.
+          “Allay” here means the hosted backend at allay.chat, this website with its payment pages,
+          and the Telegram bot @AllayChatBot. The Allay plugin and Allay Server are open-source
+          software. When you run your own backend, it sends nothing to us, and you are the
+          controller for what it keeps.
         </p>
       </>
     ),
@@ -93,7 +94,18 @@ const sections: LegalSection[] = [
               <td>{retention.runsDays} days after the server’s last question</td>
             </tr>
             <tr>
-              <td>Licenses, payments, and the payer’s Telegram user id</td>
+              <td>
+                A trial’s fingerprint of a server: its name and description, normalised, its player
+                slots, and its address as a keyed hash
+              </td>
+              <td>Giving each server one trial</td>
+              <td>365 days, or until the license is deleted</td>
+            </tr>
+            <tr>
+              <td>
+                Licenses, payments, the payer’s Telegram user id, and Polar’s ids of a card
+                subscription
+              </td>
               <td>Subscriptions, refunds, accounting</td>
               <td>While the license exists, then as Spanish law requires (six years)</td>
             </tr>
@@ -296,8 +308,18 @@ const sections: LegalSection[] = [
           id, the plan, the number of Stars, the date, whether it renews, and any refund.
         </p>
         <p>
-          You pay inside Telegram. We never see card details; Telegram, and Apple or Google when
-          Stars are bought in their stores, handle the money.
+          You pay in Stars inside Telegram. Telegram, and Apple or Google when Stars are bought in
+          their stores, handle that money.
+        </p>
+        <p>
+          By card, you pay on Polar’s checkout, which allay.chat opens for your license. Polar sells
+          the subscription as our merchant of record and collects what a sale needs: your email,
+          name, billing address, and card, which its payment processor Stripe handles. We never see
+          your card. Polar tells us the ids of the order, the subscription, and you as its customer,
+          the plan, the amount, the date, whether it renews, and any refund or chargeback, and we
+          keep those with your license. We don’t keep your email. If you lose your license and move
+          a subscription to a new one, you type the email and the order number from Polar’s receipt
+          on allay.chat: we ask Polar whether they match and keep neither.
         </p>
         <p>
           We need this to provide the subscription (Art. 6(1)(b) GDPR) and keep payment records as
@@ -317,6 +339,17 @@ const sections: LegalSection[] = [
           and versions, the plugin’s version, and the address it connects to us from, so you and we
           can tell servers apart in the admin panel. A server’s record goes {retention.runsDays}{' '}
           days after its last question.
+        </p>
+        <h3>The trial</h3>
+        <p>
+          A new license’s first question on our models starts a free trial. So that each server gets
+          one trial, not one per new license, we then keep a fingerprint of the server: its name in
+          Allay’s config and its description (MOTD) without colours, versions, and common words, its
+          number of player slots, and the address it connects from, only as a keyed hash (for IPv6,
+          its /64 network). A later new license is compared against these, and one that matches
+          shares the earlier trial. We keep a fingerprint for 365 days, or until its license is
+          deleted, and never write it to logs. We rely on our legitimate interest in preventing
+          abuse of free trials (Art. 6(1)(f) GDPR).
         </p>
         <h3>Addresses</h3>
         <p>
@@ -374,13 +407,19 @@ const sections: LegalSection[] = [
             <strong>Telegram</strong>: runs @AllayChatBot and Telegram Stars. Telegram processes
             your account and payments as a controller of its own.
           </li>
+          <li>
+            <strong>Polar Software, Inc.</strong>, USA: sells subscriptions by card as our merchant
+            of record, with Stripe processing the cards. Polar processes the buyer’s details as a
+            controller of its own, under its{' '}
+            <a href="https://polar.sh/legal/privacy">privacy policy</a>.
+          </li>
         </ul>
         <p>
-          OpenRouter, Perplexity, and Cloudflare are in the USA, and every question on allay.chat
-          reaches OpenRouter there. Transfers rely on the EU–U.S. Data Privacy Framework where the
-          company is certified, and on the European Commission’s standard contractual clauses
-          otherwise (Art. 45 and 46 GDPR). Each of them answers for its own part under its own
-          guarantees; on our side we follow the GDPR and the other rules this page names.
+          OpenRouter, Perplexity, Cloudflare, and Polar are in the USA, and every question on
+          allay.chat reaches OpenRouter there. Transfers rely on the EU–U.S. Data Privacy Framework
+          where the company is certified, and on the European Commission’s standard contractual
+          clauses otherwise (Art. 45 and 46 GDPR). Each of them answers for its own part under its
+          own guarantees; on our side we follow the GDPR and the other rules this page names.
         </p>
       </>
     ),
@@ -447,9 +486,9 @@ const sections: LegalSection[] = [
         <p>
           US state privacy laws, such as California’s CCPA as amended by the CPRA, give you rights
           over personal information. In their terms, we collect identifiers (a Minecraft UUID and
-          name, a Telegram user id, the address a server connects from), what a player asks and what
-          Allay reads in the game for them, and records of payments, for the purposes and as long as
-          this page says.
+          name, a Telegram user id, Polar’s customer id, the address a server connects from), what a
+          player asks and what Allay reads in the game for them, and records of payments, for the
+          purposes and as long as this page says.
         </p>
         <ul>
           <li>
@@ -573,7 +612,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="Last updated: 11 November 2026"
+      updated="Last updated: 11 December 2026"
       intro={
         <p>
           Allay keeps only what it needs to answer and to keep working, encrypts what players say,
