@@ -20,8 +20,8 @@ export const en: Copy = {
   meta: {
     title: 'Allay – an AI helper for your Minecraft server',
     description: modsShipped
-      ? 'Players type /ask, and Allay answers from their real game: inventory, chests, recipes, the server’s plugins. For Spigot, Paper, Fabric, and NeoForge, hosted or self-hosted.'
-      : 'Players type /ask, and Allay answers from their real game: inventory, chests, recipes, the server’s plugins. For Spigot and Paper, hosted or self-hosted.',
+      ? 'Players type /ask, and Allay answers from the game: inventory, chests, recipes, the server’s plugins. For Spigot, Paper, Fabric, and NeoForge, hosted or self-hosted.'
+      : 'Players type /ask, and Allay answers from the game: inventory, chests, recipes, the server’s plugins. For Spigot and Paper, hosted or self-hosted.',
   },
   ui: {
     skipToContent: 'Skip to content',
@@ -70,7 +70,7 @@ export const en: Copy = {
     title: 'Ask your world anything',
     lead: (
       <>
-        Type <code>/ask</code>, and Allay reads your real game before it answers.
+        Type <code>/ask</code>, and Allay reads your game before it answers.
       </>
     ),
     platforms: 'Allay {version} for Minecraft 26.3, on a server or in your own world.',
@@ -89,7 +89,7 @@ export const en: Copy = {
     moments: [
       {
         ask: 'which of my swords is better?',
-        title: 'Answers from the real game',
+        title: 'Answers from the game',
         body: 'Allay reads the inventory, the block under the crosshair, statistics, and advancements instead of guessing.',
         answer:
           'The diamond one with Sharpness V: 10 damage a hit, against 8 for your netherite sword without enchantments.',
@@ -497,7 +497,7 @@ export const en: Copy = {
         ? [
             'Spigot or Paper 26.3, or a fork like Purpur; Fabric 26.3 with Fabric API; or NeoForge 26.3',
             'Java 25',
-            'Optional: GriefPrevention, PlaceholderAPI, Plan; in the mods, Flan, Open Parties and Claims, LuckPerms',
+            'Optional: GriefPrevention, PlaceholderAPI, Plan. For mods: Flan, Open Parties and Claims, LuckPerms',
           ]
         : [
             'Spigot or Paper 26.3, or a fork like Purpur',

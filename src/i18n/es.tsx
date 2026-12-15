@@ -20,8 +20,8 @@ export const es: Copy = {
   meta: {
     title: 'Allay: un asistente con IA para tu servidor de Minecraft',
     description: modsShipped
-      ? 'Un jugador escribe /ask y Allay responde según su partida real: inventario, cofres, recetas, los plugins del servidor. Para Spigot, Paper, Fabric y NeoForge, alojado o propio.'
-      : 'Un jugador escribe /ask y Allay responde según su partida real: inventario, cofres, recetas, los plugins del servidor. Para Spigot y Paper, alojado o propio.',
+      ? 'Un jugador escribe /ask y Allay responde según su partida: inventario, cofres, recetas, los plugins del servidor. Para Spigot, Paper, Fabric y NeoForge, alojado o propio.'
+      : 'Un jugador escribe /ask y Allay responde según su partida: inventario, cofres, recetas, los plugins del servidor. Para Spigot y Paper, alojado o propio.',
   },
   ui: {
     skipToContent: 'Saltar al contenido',
@@ -70,7 +70,7 @@ export const es: Copy = {
     title: 'Pregúntale a tu mundo lo que sea',
     lead: (
       <>
-        Escribe <code>/ask</code> y Allay mira tu partida real antes de responder.
+        Escribe <code>/ask</code> y Allay mira tu partida antes de responder.
       </>
     ),
     platforms: 'Allay {version} para Minecraft 26.3, en un servidor o en tu propio mundo.',
@@ -90,7 +90,7 @@ export const es: Copy = {
     moments: [
       {
         ask: '¿cuál de mis espadas es mejor?',
-        title: 'Respuestas desde la partida real',
+        title: 'Respuestas desde la partida',
         body: 'Allay lee el inventario, el bloque al que apuntas, las estadísticas y los logros en vez de adivinar.',
         answer:
           'La de diamante con Filo V: 10 de daño por golpe, contra 8 de tu espada de netherita sin encantar.',
@@ -140,7 +140,7 @@ export const es: Copy = {
       },
       {
         ask: 'busca una casa medieval con torre y ponla delante de mí',
-        title: 'Construcciones reales con tus cofres',
+        title: 'Construcciones con tus cofres',
         body: 'Construcciones de sus autores del catálogo de Allay: una vista previa que solo ves tú, y un constructor toma los bloques de tus cofres. Lo activa el dueño del servidor.',
         answer:
           'Aquí tienes Medieval House I de b333nja: 32×34×26, 5457 bloques. Está delante de ti.',
@@ -241,7 +241,7 @@ export const es: Copy = {
         answer: 'A tu pico de diamante le quedan 112 de 1561 usos. Reparación lo mantendría.',
       },
     ],
-    example: 'Son ejemplos. Las respuestas reales dependen de la partida del jugador.',
+    example: 'Son ejemplos. Las respuestas dependen de la partida del jugador.',
     speaker: 'Allay',
     thinking: 'está pensando…',
     more: (
@@ -256,7 +256,7 @@ export const es: Copy = {
   },
   shots: {
     title: 'Lo mejor de lo que ven los jugadores',
-    lead: 'Capturas y vídeos reales de servidores con Allay.',
+    lead: 'Capturas y vídeos de servidores con Allay.',
     items: [
       {
         file: 'answer',
@@ -496,7 +496,7 @@ export const es: Copy = {
     storesTitle: 'Dónde conseguirlo',
     storesNone: (
       <>
-        Por ahora Allay está solo en GitHub. Llegarán páginas en Modrinth y Hangar; hasta entonces,
+        Por ahora Allay está solo en GitHub. Llegarán páginas en Modrinth y Hangar. Hasta entonces,
         descarga el jar de las versiones.
       </>
     ),
@@ -506,7 +506,7 @@ export const es: Copy = {
         ? [
             'Spigot o Paper 26.3, o un fork como Purpur; Fabric 26.3 con Fabric API; o NeoForge 26.3',
             'Java 25',
-            'Opcional: GriefPrevention, PlaceholderAPI, Plan; en los mods, Flan, Open Parties and Claims, LuckPerms',
+            'Opcional: GriefPrevention, PlaceholderAPI, Plan. En los mods: Flan, Open Parties and Claims, LuckPerms',
           ]
         : [
             'Spigot o Paper 26.3, o un fork como Purpur',
