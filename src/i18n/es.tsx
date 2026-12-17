@@ -4,7 +4,6 @@ import {
   cheapestEur,
   cheapestStars,
   plans,
-  questionsFor,
   retention,
   soloOnSale,
   soloPlans,
@@ -522,7 +521,7 @@ export const es: Copy = {
       trial: {
         name: 'Prueba',
         price: 'Gratis',
-        line: `Un servidor nuevo recibe ${usd(trial.budget, 'es')} en costes del modelo durante ${trial.days} días con nuestra clave, unas ${questionsFor(trial.budget)} preguntas. Sin tarjeta y sin Telegram.`,
+        line: `Un servidor nuevo recibe ${usd(trial.budget, 'es')} en costes del modelo durante ${trial.days} días con nuestra clave. Sin tarjeta y sin Telegram.`,
       },
       byok: {
         name: 'Tu propia clave',
@@ -585,7 +584,6 @@ export const es: Copy = {
     ),
     how: [
       'El límite es dinero, no un número de preguntas: lo que de verdad cuestan las preguntas de tu servidor en el proveedor.',
-      `Una pregunta con el modelo de hoy cuesta unos 0,005 $, así que un mes da para unas ${questionsFor(plans[1].budget)} preguntas.`,
       'Con tarjeta, Polar vende la suscripción como nuestro revendedor, con el IVA incluido, y la cancelas en el portal de cliente de Polar. Telegram solo hace falta para las Stars.',
     ],
   },
@@ -639,8 +637,6 @@ export const es: Copy = {
       offerName: 'Oferta personal',
       was: 'en lugar de {price}',
       period: '{days} días',
-      questions: 'Unas {questions} preguntas',
-      capped: 'Como mucho {cap} de ellas cada 30 días',
       renewsMonth: 'Se renueva cada mes hasta que canceles',
       renewsYear: 'Se renueva cada año hasta que canceles',
       saving: 'El precio de {months} meses: {saving} menos que un año de meses',

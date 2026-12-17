@@ -259,10 +259,6 @@ export type PayCopy = {
     was: string
     /** With {days}. */
     period: string
-    /** With {questions}. */
-    questions: string
-    /** A year's cap in each 30 days, with {cap}. */
-    capped: string
     renewsMonth: string
     renewsYear: string
     /** The year's saving, with {months} and {saving}. */

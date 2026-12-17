@@ -2,15 +2,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'rea
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CopyButton } from '../components/shared/CopyButton.tsx'
 import { StarIcon } from '../components/shared/icons.tsx'
-import {
-  type Plan,
-  periodOf,
-  questionsFor,
-  plans as serverPlans,
-  tiers as siteTiers,
-  soloPlans,
-  type TierId,
-} from '../data/plans.ts'
+import { periodOf, tiers as siteTiers, type TierId } from '../data/plans.ts'
 import { count, day, eur } from '../i18n/format.ts'
 import { copies, fill } from '../i18n/index.ts'
 import { homePath, type Locale, payPath } from '../i18n/locales.ts'
@@ -33,9 +25,8 @@ type PlanOffer = {
   eur: number | null
   stars_renews: boolean
   card_renews: boolean
-  /** A plan the backend's own allay.toml declares (Allay Server 6.37): its names by language and about how many questions it buys. */
+  /** A plan the backend's own allay.toml declares (Allay Server 6.37): its names by language. */
   name?: Record<string, string>
-  questions?: number | null
   /** A personal offer for this license alone (6.37). */
   offer?: boolean
   /** The prices with the promo code the page asked about; null where it doesn't lower this plan. */
@@ -145,11 +136,6 @@ function paid(view: PayView, since: number): boolean {
   if (status.renews && status.method === 'card') return true
   const last = status.last_payment_at ? Date.parse(status.last_payment_at) : 0
   return last > since - 60 * 60_000
-}
-
-/** The site's own copy of a plan, for its limit in questions. */
-function planOf(id: string): Plan<string> | undefined {
-  return [...serverPlans, ...soloPlans].find((plan) => plan.id === id)
 }
 
 /**
@@ -413,8 +399,6 @@ function Plans({
             {group.title && <h3 className={styles.tierTitle}>{group.title}</h3>}
             <ul className={`${styles.cards} ${group.plans.length > 2 ? styles.three : ''}`}>
               {group.plans.map((offer) => {
-                // A plan a backend declares itself has no copy here: its questions come with it.
-                const plan = offer.name ? undefined : planOf(offer.id)
                 const year = offer.days >= 365
                 const saving =
                   !offer.name && year && month?.eur && offer.eur
@@ -447,25 +431,6 @@ function Plans({
                     </p>
                     <ul className={styles.facts}>
                       <li>{fill(copy.plans.period, { days: offer.days })}</li>
-                      {plan && plan.tier === 'basic' && (
-                        <li>
-                          {fill(copy.plans.questions, {
-                            questions: count(questionsFor(plan.budget), locale),
-                          })}
-                        </li>
-                      )}
-                      {offer.name && offer.questions ? (
-                        <li>
-                          {fill(copy.plans.questions, {
-                            questions: count(offer.questions, locale),
-                          })}
-                        </li>
-                      ) : null}
-                      {plan?.cap && plan.tier === 'basic' && (
-                        <li>
-                          {fill(copy.plans.capped, { cap: count(questionsFor(plan.cap), locale) })}
-                        </li>
-                      )}
                       {offer.eur !== null && offer.card_renews && (!offer.name || offer.offer) && (
                         <li>{year ? copy.plans.renewsYear : copy.plans.renewsMonth}</li>
                       )}

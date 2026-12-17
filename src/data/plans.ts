@@ -134,20 +134,6 @@ export const soloPlans: Plan<SoloPlanId>[] = [
 /** A new license's trial on the backend's models (TRIAL_BUDGET, TRIAL_DAYS, Allay Server 6.37). */
 export const trial = { budget: 0.1, days: 7 } as const
 
-/**
- * What a question cost on allay.chat when last measured (the backend's CLAUDE.md,
- * “How the prices came about”). It turns budgets into questions for people and
- * changes when the backend measures again.
- */
-export const questionCost = 0.0052
-
-/**
- * About how many questions some dollars buy today on Basic, to the nearest ten. An
- * Advanced question costs about twelve times as much (the backend's TASK-9 measure),
- * too few measured on allay.chat to promise a number, so the site gives none for it.
- */
-export const questionsFor = (budget: number) => Math.round(budget / questionCost / 10) * 10
-
 /** The lowest price among some plans, in Stars. */
 export const cheapestStars = (list: Plan<string>[]) => Math.min(...list.map((plan) => plan.stars))
 

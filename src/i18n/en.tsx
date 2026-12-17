@@ -4,7 +4,6 @@ import {
   cheapestEur,
   cheapestStars,
   plans,
-  questionsFor,
   retention,
   soloOnSale,
   soloPlans,
@@ -513,7 +512,7 @@ export const en: Copy = {
       trial: {
         name: 'Trial',
         price: 'Free',
-        line: `A new server gets ${usd(trial.budget, 'en')} of model costs for ${trial.days} days on our key, about ${questionsFor(trial.budget)} questions. No card, no Telegram.`,
+        line: `A new server gets ${usd(trial.budget, 'en')} of model costs for ${trial.days} days on our key. No card, no Telegram.`,
       },
       byok: {
         name: 'Your own key',
@@ -576,7 +575,6 @@ export const en: Copy = {
     ),
     how: [
       'The limit is money, not a number of questions: what your server’s questions really cost at the provider.',
-      `A question on today’s model costs about $0.005, so a month buys about ${questionsFor(plans[1].budget)} questions.`,
       'By card, Polar sells the subscription as our reseller, VAT included, and you cancel it in Polar’s customer portal. Telegram is only for Stars.',
     ],
   },
@@ -629,8 +627,6 @@ export const en: Copy = {
       offerName: 'Personal offer',
       was: 'instead of {price}',
       period: '{days} days',
-      questions: 'About {questions} questions',
-      capped: 'At most {cap} of them in each 30 days',
       renewsMonth: 'Renews every month until you cancel',
       renewsYear: 'Renews every year until you cancel',
       saving: 'The price of {months} months: {saving} less than a year of months',

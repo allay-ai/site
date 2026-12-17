@@ -4,7 +4,6 @@ import {
   cheapestEur,
   cheapestStars,
   plans,
-  questionsFor,
   retention,
   soloOnSale,
   soloPlans,
@@ -511,7 +510,7 @@ export const ru: Copy = {
       trial: {
         name: 'Пробный период',
         price: 'Бесплатно',
-        line: `Новый сервер получает ${usd(trial.budget, 'ru')} на стоимость модели на ${trial.days} дней на нашем ключе — около ${questionsFor(trial.budget)} вопросов. Без карты и без Telegram.`,
+        line: `Новый сервер получает ${usd(trial.budget, 'ru')} на стоимость модели на ${trial.days} дней на нашем ключе. Без карты и без Telegram.`,
       },
       byok: {
         name: 'Свой ключ',
@@ -574,7 +573,6 @@ export const ru: Copy = {
     ),
     how: [
       'Лимит — это деньги, а не число вопросов: сколько вопросы вашего сервера на самом деле стоят у провайдера.',
-      `Вопрос на нынешней модели стоит около 0,005 $, так что месяца хватает примерно на ${questionsFor(plans[1].budget)} вопросов.`,
       'Картой подписку продаёт Polar как наш реселлер, НДС уже в цене, а отменить её можно в портале клиента Polar. Telegram нужен только для звёзд.',
     ],
   },
@@ -627,8 +625,6 @@ export const ru: Copy = {
       offerName: 'Персональное предложение',
       was: 'вместо {price}',
       period: '{days} дней',
-      questions: 'Около {questions} вопросов',
-      capped: 'Не больше {cap} из них за каждые 30 дней',
       renewsMonth: 'Продлевается каждый месяц, пока вы не отмените',
       renewsYear: 'Продлевается каждый год, пока вы не отмените',
       saving: 'Цена {months} месяцев: на {saving} дешевле, чем год помесячно',
