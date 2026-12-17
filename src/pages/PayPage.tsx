@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CopyButton } from '../components/shared/CopyButton.tsx'
 import { StarIcon } from '../components/shared/icons.tsx'
 import { type Plan, questionsFor, plans as serverPlans, soloPlans } from '../data/plans.ts'
@@ -541,9 +541,22 @@ export function PayPage({ locale }: { locale: Locale }) {
   const [round, setRound] = useState(0)
   const timer = useRef<number | undefined>(undefined)
 
+  const navigate = useNavigate()
+
   // Back from Polar: ?checkout=<id> says a payment is on its way to the backend.
+  // Polar adds customer_session_token, a sign-in to its portal for the payer: it
+  // leaves the address at once, so neither history nor a shared link keeps it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: read once, on arrival
   useEffect(() => {
-    const checkout = new URLSearchParams(window.location.search).get('checkout')
+    const params = new URLSearchParams(window.location.search)
+    const checkout = params.get('checkout')
+    if (params.has('customer_session_token')) {
+      params.delete('customer_session_token')
+      const rest = params.toString()
+      navigate(`${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`, {
+        replace: true,
+      })
+    }
     setBack(checkout ? { since: Date.now(), slow: false, done: false } : null)
   }, [])
 
