@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom'
 import { LegalPage, type LegalSection } from '../components/legal/LegalPage.tsx'
 import { byokLimits, periodOf, plans, trial } from '../data/plans.ts'
 import { links } from '../data/site.ts'
-import { count, eur, usd } from '../i18n/format.ts'
+import { count, eur } from '../i18n/format.ts'
 
-// Prices, budgets, and limits come from src/data/plans.ts, which mirrors the
-// backend's defaults. The [[…]] fields are the owner's to fill in, and the whole
+// Prices and limits come from src/data/plans.ts, which mirrors the backend's
+// defaults. A plan's budget in dollars is never named: the models and their
+// prices may change, so it isn't a promise. The [[…]] fields are the owner's to fill in, and the whole
 // text wants a lawyer's look before it binds anyone.
 
 const planRows = plans.map((plan) => ({
@@ -16,7 +17,6 @@ const planRows = plans.map((plan) => ({
   card: plan.eur === null ? 'Not sold by card' : eur(plan.eur, 'en'),
   stars: count(plan.stars, 'en'),
   period: `${plan.days} days${plan.renews ? ', renews every 30 days until you cancel' : ''}${plan.renewsByCard ? ', by card renews every 365 days until you cancel' : ''}`,
-  budget: `${usd(plan.budget, 'en')} of model costs${plan.cap ? `, at most ${usd(plan.cap, 'en')} in each 30 days` : ''}`,
 }))
 
 const sections: LegalSection[] = [
@@ -71,11 +71,11 @@ const sections: LegalSection[] = [
         </p>
         <h3>A trial</h3>
         <p>
-          A new server’s first question on our models starts a trial: {usd(trial.budget, 'en')} of
-          model costs for {trial.days} days, with no payment. One server gets one trial. A new
-          license on a server that already had one, recognised by its address or by a similar name
-          and description, shares that trial instead of starting another. When many servers try
-          Allay at once, a new trial may have to wait, and the plugin says when to come back.
+          A new server’s first question on our models starts a trial: a small budget of model costs
+          for {trial.days} days, with no payment. One server gets one trial. A new license on a
+          server that already had one, recognised by its address or by a similar name and
+          description, shares that trial instead of starting another. When many servers try Allay at
+          once, a new trial may have to wait, and the plugin says when to come back.
         </p>
         <h3>A subscription</h3>
         <p>
@@ -92,7 +92,6 @@ const sections: LegalSection[] = [
                 <th scope="col">Card</th>
                 <th scope="col">Stars</th>
                 <th scope="col">Period</th>
-                <th scope="col">Limit</th>
               </tr>
             </thead>
             <tbody>
@@ -102,7 +101,6 @@ const sections: LegalSection[] = [
                   <td>{row.card}</td>
                   <td>{row.stars}</td>
                   <td>{row.period}</td>
-                  <td>{row.budget}</td>
                 </tr>
               ))}
             </tbody>
@@ -129,9 +127,10 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          The limit is an amount in US dollars of what your server’s questions really cost us at the
-          model provider: the model’s steps, web searches, and summaries of long conversations. It
-          is not a number of questions.
+          The limit is money: what your server’s questions really cost us at the model provider, the
+          model’s steps, web searches, and summaries of long conversations. It is not a number of
+          questions, and we don’t promise an amount in dollars, since the models and their prices
+          change.
         </li>
         <li>
           When it’s used up, hosted answers pause until the next period or the next payment.

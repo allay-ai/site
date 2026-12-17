@@ -11,7 +11,7 @@ import {
   trial,
 } from '../data/plans.ts'
 import { links, modsShipped } from '../data/site.ts'
-import { count, eur, usd } from './format.ts'
+import { count, eur } from './format.ts'
 import type { Copy } from './types.ts'
 
 export const en: Copy = {
@@ -512,7 +512,7 @@ export const en: Copy = {
       trial: {
         name: 'Trial',
         price: 'Free',
-        line: `A new server gets ${usd(trial.budget, 'en')} of model costs for ${trial.days} days on our key. No card, no Telegram.`,
+        line: `A new server tries Allay for ${trial.days} days on our key. No card, no Telegram.`,
       },
       byok: {
         name: 'Your own key',
@@ -544,13 +544,15 @@ export const en: Copy = {
     byCard: 'by card',
     serverTitle: 'For a server',
     soloTitle: 'Solo, for your own world',
-    tiers: { basic: 'Basic, on {model}', advanced: 'Advanced, on {model}' },
+    tiers: {
+      basic: 'Basic, quick answers for everyday play',
+      advanced: 'Advanced, deeper thinking for hard questions',
+    },
     plans: { week: 'Week', month: 'Month', year: 'Year' },
     period: '{days} days',
     renews: 'renews by itself',
     renewsByCard: 'renews by itself by card',
-    budget: '{budget} of model costs',
-    budgetCapped: '{budget} of model costs, at most {cap} in each 30 days',
+    yearLimit: 'the whole year’s limit from day one, at most two months’ worth in each 30 days',
     tiersNote:
       'Advanced answers on a stronger model. Questions run on the best tier that still has money, and the trial runs on Basic.',
     soloNote: `A singleplayer or LAN world with the Fabric or NeoForge mod, no cheats needed. It answers you alone; its payer can hand it on once every ${soloReleaseDays} days.`,
@@ -621,7 +623,10 @@ export const en: Copy = {
       title: 'Subscribe',
       lead: 'Pay by card through Polar, the shop that sells Allay. Cancel any time in Polar’s portal.',
       names: { week: 'Week', month: 'Month', year: 'Year' },
-      tiers: { basic: 'Basic, on {model}', advanced: 'Advanced, on {model}' },
+      tiers: {
+        basic: 'Basic, quick answers for everyday play',
+        advanced: 'Advanced, deeper thinking for hard questions',
+      },
       tierNames: { basic: 'Basic', advanced: 'Advanced' },
       offers: 'Just for this server',
       offerName: 'Personal offer',

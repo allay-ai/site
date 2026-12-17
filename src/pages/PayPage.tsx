@@ -327,7 +327,7 @@ function groupsOf(
   ]
   const tierTitle = (id: string) => {
     const site = siteTiers.find((tier) => tier.id === id)
-    return site ? fill(copy.plans.tiers[site.id], { model: site.model }) : id
+    return site ? copy.plans.tiers[site.id] : id
   }
   const groups = known
     .map((id) => ({

@@ -7,16 +7,14 @@
 export type PlanId = 'week' | 'month' | 'year'
 
 /**
- * The models a plan's questions run on (Allay Server 7.0): Basic on the backend's
- * own model, Advanced on a stronger one (TIER_ADVANCED_MODEL). A question runs on
- * the best tier that still has money, and the trial always on Basic.
+ * The tiers a plan buys (Allay Server 7.0): Basic on the backend's own model,
+ * Advanced on a stronger one (TIER_ADVANCED_MODEL). A question runs on the best
+ * tier that still has money, and the trial always on Basic. The site names no
+ * model and no budget in dollars: both may change, and neither is a promise.
  */
 export type TierId = 'basic' | 'advanced'
 
-export const tiers: { id: TierId; model: string }[] = [
-  { id: 'basic', model: 'Claude Haiku' },
-  { id: 'advanced', model: 'Claude Sonnet' },
-]
+export const tiers: { id: TierId }[] = [{ id: 'basic' }, { id: 'advanced' }]
 
 export type ServerPlanId = PlanId | 'advanced_month' | 'advanced_year'
 

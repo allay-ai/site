@@ -11,7 +11,7 @@ import {
   trial,
 } from '../data/plans.ts'
 import { links, modsShipped } from '../data/site.ts'
-import { count, eur, usd } from './format.ts'
+import { count, eur } from './format.ts'
 import type { Copy } from './types.ts'
 
 export const es: Copy = {
@@ -521,7 +521,7 @@ export const es: Copy = {
       trial: {
         name: 'Prueba',
         price: 'Gratis',
-        line: `Un servidor nuevo recibe ${usd(trial.budget, 'es')} en costes del modelo durante ${trial.days} días con nuestra clave. Sin tarjeta y sin Telegram.`,
+        line: `Un servidor nuevo prueba Allay durante ${trial.days} días con nuestra clave. Sin tarjeta y sin Telegram.`,
       },
       byok: {
         name: 'Tu propia clave',
@@ -553,13 +553,15 @@ export const es: Copy = {
     byCard: 'con tarjeta',
     serverTitle: 'Para un servidor',
     soloTitle: 'Solo, para tu propio mundo',
-    tiers: { basic: 'Basic, con {model}', advanced: 'Advanced, con {model}' },
+    tiers: {
+      basic: 'Basic, respuestas rápidas para el día a día',
+      advanced: 'Advanced, piensa más a fondo en las preguntas difíciles',
+    },
     plans: { week: 'Semana', month: 'Mes', year: 'Año' },
     period: '{days} días',
     renews: 'se renueva sola',
     renewsByCard: 'con tarjeta se renueva sola',
-    budget: '{budget} en costes del modelo',
-    budgetCapped: '{budget} en costes del modelo, como mucho {cap} cada 30 días',
+    yearLimit: 'el límite de todo el año desde el primer día, como mucho dos meses cada 30 días',
     tiersNote:
       'Advanced responde con un modelo más potente. Las preguntas van al mejor nivel que aún tiene dinero, y la prueba usa Basic.',
     soloNote: `Un mundo individual o LAN con el mod para Fabric o NeoForge, sin trucos. Responde solo a ti; quien paga puede pasarla a otro jugador una vez cada ${soloReleaseDays} días.`,
@@ -631,7 +633,10 @@ export const es: Copy = {
       title: 'Suscríbete',
       lead: 'Paga con tarjeta a través de Polar, la tienda que vende Allay. Cancela cuando quieras en el portal de Polar.',
       names: { week: 'Semana', month: 'Mes', year: 'Año' },
-      tiers: { basic: 'Basic, con {model}', advanced: 'Advanced, con {model}' },
+      tiers: {
+        basic: 'Basic, respuestas rápidas para el día a día',
+        advanced: 'Advanced, piensa más a fondo en las preguntas difíciles',
+      },
       tierNames: { basic: 'Basic', advanced: 'Advanced' },
       offers: 'Solo para este servidor',
       offerName: 'Oferta personal',

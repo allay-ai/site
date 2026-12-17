@@ -9,7 +9,7 @@ import {
   soloPlans,
   tiers,
 } from '../../data/plans.ts'
-import { count, eur, usd } from '../../i18n/format.ts'
+import { count, eur } from '../../i18n/format.ts'
 import { fill } from '../../i18n/index.ts'
 import type { Locale } from '../../i18n/locales.ts'
 import type { Copy } from '../../i18n/types.ts'
@@ -107,7 +107,7 @@ function PlanList({
         if (own.length === 0) return null
         return (
           <div key={tier.id} className={styles.tier}>
-            <h4 className={styles.tierTitle}>{fill(copy.tiers[tier.id], { model: tier.model })}</h4>
+            <h4 className={styles.tierTitle}>{copy.tiers[tier.id]}</h4>
             <PlanRows list={own} copy={copy} locale={locale} />
           </div>
         )
@@ -135,11 +135,12 @@ function PlanRows({
             {fill(copy.period, { days: plan.days })}
             {plan.renews && `, ${copy.renews}`}
             {plan.renewsByCard && `, ${copy.renewsByCard}`}
-            <br />
-            {fill(plan.cap ? copy.budgetCapped : copy.budget, {
-              budget: usd(plan.budget, locale),
-              cap: usd(plan.cap ?? 0, locale),
-            })}
+            {plan.cap && (
+              <>
+                <br />
+                {copy.yearLimit}
+              </>
+            )}
           </span>
           <Prices plan={plan} copy={copy} locale={locale} />
         </li>

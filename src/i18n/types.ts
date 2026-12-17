@@ -169,7 +169,7 @@ export type Copy = {
     byCard: string
     serverTitle: string
     soloTitle: string
-    /** Each tier's heading in a price list, with {model} (Allay Server 7.0). */
+    /** Each tier's heading in a price list: what it gives, never a model (Allay Server 7.0). */
     tiers: Record<TierId, string>
     plans: Record<PlanId, string>
     /** With {days}. */
@@ -177,10 +177,8 @@ export type Copy = {
     renews: string
     /** A plan that renews only when paid by card. */
     renewsByCard: string
-    /** With {budget}. */
-    budget: string
-    /** A year's limit, with {budget} and {cap}, the most it spends in each 30 days. */
-    budgetCapped: string
+    /** A year's limit: all of it from day one, at most two months' worth in each 30 days. No dollars. */
+    yearLimit: string
     /** Under the lists: what a tier means, and that the trial runs on Basic. */
     tiersNote: ReactNode
     soloNote: ReactNode
@@ -248,7 +246,7 @@ export type PayCopy = {
     title: string
     lead: string
     names: Record<PlanId, string>
-    /** Each tier's heading, with {model} (Allay Server 7.0). */
+    /** Each tier's heading: what it gives, never a model (Allay Server 7.0). */
     tiers: Record<TierId, string>
     /** Plain tier names for the state line. */
     tierNames: Record<TierId, string>

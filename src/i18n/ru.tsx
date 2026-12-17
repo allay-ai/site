@@ -11,7 +11,7 @@ import {
   trial,
 } from '../data/plans.ts'
 import { links, modsShipped } from '../data/site.ts'
-import { count, eur, usd } from './format.ts'
+import { count, eur } from './format.ts'
 import type { Copy } from './types.ts'
 
 export const ru: Copy = {
@@ -510,7 +510,7 @@ export const ru: Copy = {
       trial: {
         name: 'Пробный период',
         price: 'Бесплатно',
-        line: `Новый сервер получает ${usd(trial.budget, 'ru')} на стоимость модели на ${trial.days} дней на нашем ключе. Без карты и без Telegram.`,
+        line: `Новый сервер пробует Allay ${trial.days} дней на нашем ключе. Без карты и без Telegram.`,
       },
       byok: {
         name: 'Свой ключ',
@@ -542,13 +542,15 @@ export const ru: Copy = {
     byCard: 'картой',
     serverTitle: 'Для сервера',
     soloTitle: 'Solo, для своего мира',
-    tiers: { basic: 'Basic, на {model}', advanced: 'Advanced, на {model}' },
+    tiers: {
+      basic: 'Basic — быстрые ответы на каждый день',
+      advanced: 'Advanced — думает глубже над сложными вопросами',
+    },
     plans: { week: 'Неделя', month: 'Месяц', year: 'Год' },
     period: '{days} дней',
     renews: 'продлевается сама',
     renewsByCard: 'картой продлевается сама',
-    budget: '{budget} на стоимость модели',
-    budgetCapped: '{budget} на стоимость модели, не больше {cap} за каждые 30 дней',
+    yearLimit: 'лимит всего года сразу, но не больше двух месяцев за каждые 30 дней',
     tiersNote:
       'Advanced отвечает на модели сильнее. Вопросы идут на лучшем тарифе, где ещё остались деньги, а пробный период — на Basic.',
     soloNote: `Одиночный мир или мир по LAN с модом для Fabric или NeoForge, читы не нужны. Отвечает только вам; тот, кто платит, может передать лицензию раз в ${soloReleaseDays} дней.`,
@@ -619,7 +621,10 @@ export const ru: Copy = {
       title: 'Оформить подписку',
       lead: 'Оплата картой через Polar — магазин, который продаёт Allay. Отменить можно в любой момент на портале Polar.',
       names: { week: 'Неделя', month: 'Месяц', year: 'Год' },
-      tiers: { basic: 'Basic, на {model}', advanced: 'Advanced, на {model}' },
+      tiers: {
+        basic: 'Basic — быстрые ответы на каждый день',
+        advanced: 'Advanced — думает глубже над сложными вопросами',
+      },
       tierNames: { basic: 'Basic', advanced: 'Advanced' },
       offers: 'Только для этого сервера',
       offerName: 'Персональное предложение',
