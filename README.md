@@ -18,7 +18,7 @@ pnpm dev
 
 - **The front page** at `/`, in English, at `/ru/` in Russian, and at `/es/` in Spanish. Every text sits in `src/i18n/`, one file per language.
 - **The wiki** at `/wiki/` (allay-ai/server’s) and `/wiki/plugin/` (allay-ai/minecraft’s), rendered from the GitHub wikis at build time.
-- **The pay page** at `/pay/<claim code>/` (and `/ru/pay/…`, `/es/pay/…`), where `/allay link` sends a server’s admin: the server, its trial or plan, the limit, the plans by card through Polar and in Telegram Stars. One prerendered page per language serves every code, and the page asks allay-ai/server’s `/api/v2/pay/<code>` for the rest. It stays out of search results and the sitemap.
+- **The pay page** at `/pay/<claim code>/` (and `/ru/pay/…`, `/es/pay/…`), where `/allay link` sends a server’s admin: the server, its trial or plan, the limit, the plans by card through Polar and in Telegram Stars, grouped by tier (Basic and Advanced), the license’s personal offers first, and a promo code field that also reads `?promo=`. One prerendered page per language serves every code, and the page asks allay-ai/server’s `/api/v2/pay/<code>` for the rest. It stays out of search results and the sitemap.
 - **Legal pages** at `/privacy/` and `/terms/`, English only. They carry `[[OWNER NAME]]`, `[[ADDRESS]]`, `[[CONTACT EMAIL]]`, and a few more fields to fill in before they bind anyone.
 - **The Worker** in `worker/`. It streams `/api/*`, `/admin`, and `/admin/*` to the backend unchanged, and answers `/pay/<code>/` with the pay page’s prerendered file.
 
