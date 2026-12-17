@@ -7,7 +7,7 @@
 export type PlanId = 'week' | 'month' | 'year'
 
 /**
- * The models a plan's questions run on (Allay Server 6.37): Basic on the backend's
+ * The models a plan's questions run on (Allay Server 7.0): Basic on the backend's
  * own model, Advanced on a stronger one (TIER_ADVANCED_MODEL). A question runs on
  * the best tier that still has money, and the trial always on Basic.
  */
@@ -131,7 +131,7 @@ export const soloPlans: Plan<SoloPlanId>[] = [
   },
 ]
 
-/** A new license's trial on the backend's models (TRIAL_BUDGET, TRIAL_DAYS, Allay Server 6.37). */
+/** A new license's trial on the backend's models (TRIAL_BUDGET, TRIAL_DAYS, Allay Server 7.0). */
 export const trial = { budget: 0.1, days: 7 } as const
 
 /** The lowest price among some plans, in Stars. */

@@ -18,23 +18,23 @@ import styles from './PayPage.module.less'
 
 type PlanOffer = {
   id: string
-  /** The tier its questions run on (Allay Server 6.37). */
+  /** The tier its questions run on (Allay Server 7.0). */
   tier?: string
   days: number
   stars: number | null
   eur: number | null
   stars_renews: boolean
   card_renews: boolean
-  /** A plan the backend's own allay.toml declares (Allay Server 6.37): its names by language. */
+  /** A plan the backend's own allay.toml declares (Allay Server 7.0): its names by language. */
   name?: Record<string, string>
-  /** A personal offer for this license alone (6.37). */
+  /** A personal offer for this license alone (7.0). */
   offer?: boolean
   /** The prices with the promo code the page asked about; null where it doesn't lower this plan. */
   stars_promo?: number | null
   eur_promo?: number | null
 }
 
-/** What the backend says about ?promo= (Allay Server 6.37). */
+/** What the backend says about ?promo= (Allay Server 7.0). */
 type PromoView =
   | {
       valid: true
@@ -64,7 +64,7 @@ export type PayView = {
     trial_busy?: { retry_at: string | null } | null
     last_payment_at: string | null
     manage_url?: string
-    /** The tier questions run on now (6.37); null while nothing is paid. */
+    /** The tier questions run on now (7.0); null while nothing is paid. */
     tier?: string | null
   }
   plans: PlanOffer[]
@@ -182,7 +182,7 @@ function stateLine(view: PayView, copy: PayCopy, locale: Locale, at: number): st
       date: date(status.paid_until),
     })
   }
-  // A budget without a plan: a gift code, or one an admin gave (Allay Server 6.37).
+  // A budget without a plan: a gift code, or one an admin gave (Allay Server 7.0).
   if (status.active && !status.plan && status.trial !== 'active' && status.paid_until) {
     return fill(copy.state.granted, { date: date(status.paid_until) })
   }
@@ -313,7 +313,7 @@ function Price({
   )
 }
 
-/** The plans by tier (Allay Server 6.37), this license's personal offers first. */
+/** The plans by tier (Allay Server 7.0), this license's personal offers first. */
 function groupsOf(
   view: PayView,
   copy: PayCopy,
@@ -494,7 +494,7 @@ function Plans({
 }
 
 /**
- * The promo code field (Allay Server 6.37): a discount prices the plans above, a gift
+ * The promo code field (Allay Server 7.0): a discount prices the plans above, a gift
  * adds its days at once. A link with ?promo= opens it filled in.
  */
 function Promo({
@@ -808,7 +808,7 @@ export function PayPage({ locale }: { locale: Locale }) {
   const [back, setBack] = useState<Return | null>(null)
   const [round, setRound] = useState(0)
   const timer = useRef<number | undefined>(undefined)
-  // The promo code the page asks about (Allay Server 6.37), from ?promo= or the field; asking waits for the address to be read.
+  // The promo code the page asks about (Allay Server 7.0), from ?promo= or the field; asking waits for the address to be read.
   const [code, setCode] = useState<string | null>(null)
   const [started, setStarted] = useState(false)
   const [notice, setNotice] = useState('')

@@ -169,7 +169,7 @@ export type Copy = {
     byCard: string
     serverTitle: string
     soloTitle: string
-    /** Each tier's heading in a price list, with {model} (Allay Server 6.37). */
+    /** Each tier's heading in a price list, with {model} (Allay Server 7.0). */
     tiers: Record<TierId, string>
     plans: Record<PlanId, string>
     /** With {days}. */
@@ -220,7 +220,7 @@ export type PayCopy = {
     active: string
     /** A monthly subscription whose renewal was stopped. */
     cancelled: string
-    /** A budget without a plan, from a gift code or an admin, with {date} (Allay Server 6.37). */
+    /** A budget without a plan, from a gift code or an admin, with {date} (Allay Server 7.0). */
     granted: string
     ended: string
     blocked: string
@@ -233,7 +233,7 @@ export type PayCopy = {
     resets: string
     /** A trial's limit, which never fills up again, with {date}. */
     trialEnds: string
-    /** The tier questions run on now, with {tier} (Allay Server 6.37). */
+    /** The tier questions run on now, with {tier} (Allay Server 7.0). */
     tier: string
   }
   network: {
@@ -248,7 +248,7 @@ export type PayCopy = {
     title: string
     lead: string
     names: Record<PlanId, string>
-    /** Each tier's heading, with {model} (Allay Server 6.37). */
+    /** Each tier's heading, with {model} (Allay Server 7.0). */
     tiers: Record<TierId, string>
     /** Plain tier names for the state line. */
     tierNames: Record<TierId, string>
@@ -272,7 +272,7 @@ export type PayCopy = {
     /** No plan is sold to this license now. */
     none: string
   }
-  /** The promo code field (Allay Server 6.37). */
+  /** The promo code field (Allay Server 7.0). */
   promo: {
     summary: string
     label: string

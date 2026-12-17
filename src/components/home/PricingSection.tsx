@@ -85,7 +85,7 @@ function Route({
   )
 }
 
-/** A set of plans as a price list by tier (Allay Server 6.37): name, what it gives, the price. */
+/** A set of plans as a price list by tier (Allay Server 7.0): name, what it gives, the price. */
 function PlanList({
   title,
   list,
