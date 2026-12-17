@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { PlanId } from '../data/plans.ts'
+import type { PlanId, TierId } from '../data/plans.ts'
 import type { Platform } from '../data/site.ts'
 
 /** One of the moments the front page leads with: the question a player types, then what Allay does. */
@@ -169,6 +169,8 @@ export type Copy = {
     byCard: string
     serverTitle: string
     soloTitle: string
+    /** Each tier's heading in a price list, with {model} (Allay Server 6.37). */
+    tiers: Record<TierId, string>
     plans: Record<PlanId, string>
     /** With {days}. */
     period: string
@@ -179,6 +181,8 @@ export type Copy = {
     budget: string
     /** A year's limit, with {budget} and {cap}, the most it spends in each 30 days. */
     budgetCapped: string
+    /** Under the lists: what a tier means, and that the trial runs on Basic. */
+    tiersNote: ReactNode
     soloNote: ReactNode
     steps: ReactNode[]
     /** The button under the steps, to the install section. */
@@ -216,6 +220,8 @@ export type PayCopy = {
     active: string
     /** A monthly subscription whose renewal was stopped. */
     cancelled: string
+    /** A budget without a plan, from a gift code or an admin, with {date} (Allay Server 6.37). */
+    granted: string
     ended: string
     blocked: string
   }
@@ -227,6 +233,8 @@ export type PayCopy = {
     resets: string
     /** A trial's limit, which never fills up again, with {date}. */
     trialEnds: string
+    /** The tier questions run on now, with {tier} (Allay Server 6.37). */
+    tier: string
   }
   network: {
     /** With {count}. */
@@ -240,6 +248,15 @@ export type PayCopy = {
     title: string
     lead: string
     names: Record<PlanId, string>
+    /** Each tier's heading, with {model} (Allay Server 6.37). */
+    tiers: Record<TierId, string>
+    /** Plain tier names for the state line. */
+    tierNames: Record<TierId, string>
+    /** The heading over this license's personal offers, and an offer's stock name. */
+    offers: string
+    offerName: string
+    /** A price before a promo code, for screen readers, with {price}. */
+    was: string
     /** With {days}. */
     period: string
     /** With {questions}. */
@@ -258,6 +275,29 @@ export type PayCopy = {
     payStars: string
     /** No plan is sold to this license now. */
     none: string
+  }
+  /** The promo code field (Allay Server 6.37). */
+  promo: {
+    summary: string
+    label: string
+    apply: string
+    remove: string
+    /** With {code}. */
+    applied: string
+    /** A gift, with {days} and {tier}. */
+    gift: string
+    redeem: string
+    redeemed: string
+    problems: {
+      unknown: string
+      not_started: string
+      expired: string
+      used_up: string
+      used: string
+    }
+    /** With {minutes}. */
+    tooMany: string
+    failed: string
   }
   checkout: {
     opening: string

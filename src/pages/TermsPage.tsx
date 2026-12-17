@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { LegalPage, type LegalSection } from '../components/legal/LegalPage.tsx'
-import { byokLimits, plans, trial } from '../data/plans.ts'
+import { byokLimits, periodOf, plans, trial } from '../data/plans.ts'
 import { links } from '../data/site.ts'
 import { count, eur, usd } from '../i18n/format.ts'
 
@@ -9,7 +9,10 @@ import { count, eur, usd } from '../i18n/format.ts'
 // text wants a lawyer's look before it binds anyone.
 
 const planRows = plans.map((plan) => ({
-  name: { week: 'Week', month: 'Month', year: 'Year' }[plan.id],
+  name: `${plan.tier === 'advanced' ? 'Advanced ' : ''}${{ week: 'week', month: 'month', year: 'year' }[periodOf(plan.id)]}`.replace(
+    /^./,
+    (c) => c.toUpperCase(),
+  ),
   card: plan.eur === null ? 'Not sold by card' : eur(plan.eur, 'en'),
   stars: count(plan.stars, 'en'),
   period: `${plan.days} days${plan.renews ? ', renews every 30 days until you cancel' : ''}${plan.renewsByCard ? ', by card renews every 365 days until you cancel' : ''}`,

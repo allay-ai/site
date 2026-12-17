@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom'
 import {
   cheapestEur,
   type Plan,
-  type PlanId,
+  periodOf,
   plans,
   soloOnSale,
   soloPlans,
+  tiers,
 } from '../../data/plans.ts'
 import { count, eur, usd } from '../../i18n/format.ts'
 import { fill } from '../../i18n/index.ts'
@@ -84,7 +85,7 @@ function Route({
   )
 }
 
-/** A set of plans as a price list: name, what it gives, the price. */
+/** A set of plans as a price list by tier (Allay Server 6.37): name, what it gives, the price. */
 function PlanList({
   title,
   list,
@@ -101,28 +102,49 @@ function PlanList({
   return (
     <div className={styles.well}>
       <h3 className={styles.wellTitle}>{title}</h3>
-      <ul className={styles.plans}>
-        {list.map((plan) => (
-          <li key={plan.id} className={styles.plan}>
-            <span className={styles.planName}>
-              {copy.plans[plan.id.replace('solo_', '') as PlanId]}
-            </span>
-            <span className={styles.planDetail}>
-              {fill(copy.period, { days: plan.days })}
-              {plan.renews && `, ${copy.renews}`}
-              {plan.renewsByCard && `, ${copy.renewsByCard}`}
-              <br />
-              {fill(plan.cap ? copy.budgetCapped : copy.budget, {
-                budget: usd(plan.budget, locale),
-                cap: usd(plan.cap ?? 0, locale),
-              })}
-            </span>
-            <Prices plan={plan} copy={copy} locale={locale} />
-          </li>
-        ))}
-      </ul>
+      {tiers.map((tier) => {
+        const own = list.filter((plan) => plan.tier === tier.id)
+        if (own.length === 0) return null
+        return (
+          <div key={tier.id} className={styles.tier}>
+            <h4 className={styles.tierTitle}>{fill(copy.tiers[tier.id], { model: tier.model })}</h4>
+            <PlanRows list={own} copy={copy} locale={locale} />
+          </div>
+        )
+      })}
       {children}
     </div>
+  )
+}
+
+function PlanRows({
+  list,
+  copy,
+  locale,
+}: {
+  list: Plan<string>[]
+  copy: Copy['pricing']
+  locale: Locale
+}) {
+  return (
+    <ul className={styles.plans}>
+      {list.map((plan) => (
+        <li key={plan.id} className={styles.plan}>
+          <span className={styles.planName}>{copy.plans[periodOf(plan.id)]}</span>
+          <span className={styles.planDetail}>
+            {fill(copy.period, { days: plan.days })}
+            {plan.renews && `, ${copy.renews}`}
+            {plan.renewsByCard && `, ${copy.renewsByCard}`}
+            <br />
+            {fill(plan.cap ? copy.budgetCapped : copy.budget, {
+              budget: usd(plan.budget, locale),
+              cap: usd(plan.cap ?? 0, locale),
+            })}
+          </span>
+          <Prices plan={plan} copy={copy} locale={locale} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -168,6 +190,7 @@ export function PricingSection({ copy, locale }: { copy: Copy; locale: Locale })
           </PlanList>
         )}
       </div>
+      <p className={styles.tiersNote}>{pricing.tiersNote}</p>
 
       <div className={styles.pay}>
         <ol className={styles.steps}>

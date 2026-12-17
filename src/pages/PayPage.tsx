@@ -2,7 +2,15 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'rea
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CopyButton } from '../components/shared/CopyButton.tsx'
 import { StarIcon } from '../components/shared/icons.tsx'
-import { type Plan, questionsFor, plans as serverPlans, soloPlans } from '../data/plans.ts'
+import {
+  type Plan,
+  periodOf,
+  questionsFor,
+  plans as serverPlans,
+  tiers as siteTiers,
+  soloPlans,
+  type TierId,
+} from '../data/plans.ts'
 import { count, day, eur } from '../i18n/format.ts'
 import { copies, fill } from '../i18n/index.ts'
 import { homePath, type Locale, payPath } from '../i18n/locales.ts'
@@ -18,6 +26,8 @@ import styles from './PayPage.module.less'
 
 type PlanOffer = {
   id: string
+  /** The tier its questions run on (Allay Server 6.37). */
+  tier?: string
   days: number
   stars: number | null
   eur: number | null
@@ -26,7 +36,28 @@ type PlanOffer = {
   /** A plan the backend's own allay.toml declares (Allay Server 6.37): its names by language and about how many questions it buys. */
   name?: Record<string, string>
   questions?: number | null
+  /** A personal offer for this license alone (6.37). */
+  offer?: boolean
+  /** The prices with the promo code the page asked about; null where it doesn't lower this plan. */
+  stars_promo?: number | null
+  eur_promo?: number | null
 }
+
+/** What the backend says about ?promo= (Allay Server 6.37). */
+type PromoView =
+  | {
+      valid: true
+      code: string
+      kind: 'percent' | 'amount' | 'gift'
+      percent?: number
+      eur?: number
+      stars?: number
+      gift?: { days: number; tier: string }
+      plans: string[]
+      renewals: boolean
+      ends_at: string | null
+    }
+  | { valid: false; code: string; problem: string }
 
 export type PayView = {
   server: { name: string; kind: 'server' | 'solo' }
@@ -42,8 +73,12 @@ export type PayView = {
     trial_busy?: { retry_at: string | null } | null
     last_payment_at: string | null
     manage_url?: string
+    /** The tier questions run on now (6.37); null while nothing is paid. */
+    tier?: string | null
   }
   plans: PlanOffer[]
+  tiers?: { id: string; rank: number; name: Record<string, string> }[]
+  promo?: PromoView
   servers: {
     name: string | null
     software: string | null
@@ -61,15 +96,21 @@ export type PayView = {
 type ApiAnswer = {
   status: number
   body: (Partial<PayView> & { url?: string; released?: boolean }) & {
-    error?: { code: string; retry_after?: number; retry_at?: string }
+    error?: { code: string; retry_after?: number; retry_at?: string; problem?: string }
   }
 }
 
-/** One call to the backend's pay API; a network failure is status 0. */
-async function payApi(claim: string, action = '', body?: unknown): Promise<ApiAnswer> {
+/** One call to the backend's pay API; a network failure is status 0. A GET may ask about a promo code. */
+async function payApi(
+  claim: string,
+  action = '',
+  body?: unknown,
+  promo?: string,
+): Promise<ApiAnswer> {
   try {
+    const query = !action && promo ? `?promo=${encodeURIComponent(promo)}` : ''
     const response = await fetch(
-      `/api/v2/pay/${encodeURIComponent(claim)}${action ? `/${action}` : ''}`,
+      `/api/v2/pay/${encodeURIComponent(claim)}${action ? `/${action}` : ''}${query}`,
       action
         ? {
             method: 'POST',
@@ -111,11 +152,20 @@ function planOf(id: string): Plan<string> | undefined {
   return [...serverPlans, ...soloPlans].find((plan) => plan.id === id)
 }
 
-/** A plan's name: the site's own words for the backend's built-in plans, the names a backend's allay.toml gives the rest. */
-function planName(copy: PayCopy, offer: PlanOffer, locale: Locale): string {
-  if (offer.name) return offer.name[locale] || offer.name.en || offer.id
-  const base = offer.id.replace('solo_', '') as keyof PayCopy['plans']['names']
-  return copy.plans.names[base] ?? offer.id
+/**
+ * A plan's name: the site's own words for the backend's built-in plans, the names a
+ * backend's allay.toml or a personal offer gives the rest. Under a tier's heading the
+ * period alone says enough; [full] adds the tier for the line of Stars prices.
+ */
+function planName(copy: PayCopy, offer: PlanOffer, locale: Locale, full = false): string {
+  if (offer.name)
+    return offer.name[locale] || offer.name.en || (offer.offer ? copy.plans.offerName : offer.id)
+  const period = copy.plans.names[periodOf(offer.id)] ?? offer.id
+  const tier =
+    offer.tier && offer.tier !== 'basic' && siteTiers.some((t) => t.id === offer.tier)
+      ? copy.plans.tierNames[offer.tier as TierId]
+      : ''
+  return full && tier ? `${tier} ${period.toLowerCase()}` : period
 }
 
 function StarsPrice({ stars, locale }: { stars: number; locale: Locale }) {
@@ -145,6 +195,10 @@ function stateLine(view: PayView, copy: PayCopy, locale: Locale, at: number): st
     return fill(status.method === 'stars' ? copy.state.renewsStars : copy.state.renews, {
       date: date(status.paid_until),
     })
+  }
+  // A budget without a plan: a gift code, or one an admin gave (Allay Server 6.37).
+  if (status.active && !status.plan && status.trial !== 'active' && status.paid_until) {
+    return fill(copy.state.granted, { date: date(status.paid_until) })
   }
   if (status.active && status.plan) {
     // A month renews until stopped, so one that doesn't was cancelled; a week or a year in Stars never renews.
@@ -196,6 +250,15 @@ function ServerWindow({
           <span className={styles.bar}>
             <progress id="pay-limit" className={styles.xp} max={100} value={used} />
           </span>
+          {status.tier && view.plans.some((plan) => plan.tier && plan.tier !== 'basic') && (
+            <span className={styles.limitNote}>
+              {fill(copy.limit.tier, {
+                tier: siteTiers.some((t) => t.id === status.tier)
+                  ? copy.plans.tierNames[status.tier as TierId]
+                  : status.tier,
+              })}
+            </span>
+          )}
           {status.quota.resets_at && used > 0 && (
             <span className={styles.limitNote}>
               {fill(status.trial === 'active' ? copy.limit.trialEnds : copy.limit.resets, {
@@ -237,6 +300,64 @@ function Network({ view, copy, locale }: { view: PayView; copy: PayCopy; locale:
   )
 }
 
+/** A price, and the one before a promo code lowered it. */
+function Price({
+  now,
+  before,
+  copy,
+  locale,
+  stars,
+}: {
+  now: number
+  before: number
+  copy: PayCopy
+  locale: Locale
+  stars?: boolean
+}) {
+  const show = (n: number) => (stars ? <StarsPrice stars={n} locale={locale} /> : eur(n, locale))
+  if (now === before) return <>{show(now)}</>
+  return (
+    <>
+      {show(now)}{' '}
+      <s className={styles.was}>
+        <span className="visually-hidden">{fill(copy.plans.was, { price: '' })}</span>
+        {show(before)}
+      </s>
+    </>
+  )
+}
+
+/** The plans by tier (Allay Server 6.37), this license's personal offers first. */
+function groupsOf(
+  view: PayView,
+  copy: PayCopy,
+): { id: string; title: string; plans: PlanOffer[] }[] {
+  const offers = view.plans.filter((plan) => plan.offer)
+  const rest = view.plans.filter((plan) => !plan.offer)
+  const order = view.tiers?.map((tier) => tier.id) ?? ['basic', 'advanced']
+  const known = [
+    ...order,
+    ...rest.map((plan) => plan.tier ?? 'basic').filter((id) => !order.includes(id)),
+  ]
+  const tierTitle = (id: string) => {
+    const site = siteTiers.find((tier) => tier.id === id)
+    return site ? fill(copy.plans.tiers[site.id], { model: site.model }) : id
+  }
+  const groups = known
+    .map((id) => ({
+      id,
+      title: tierTitle(id),
+      plans: rest.filter((plan) => (plan.tier ?? 'basic') === id),
+    }))
+    .filter((group) => group.plans.length > 0)
+  // One tier needs no heading: the page looks as before.
+  if (groups.length === 1 && offers.length === 0) groups[0].title = ''
+  return [
+    ...(offers.length ? [{ id: 'offers', title: copy.plans.offers, plans: offers }] : []),
+    ...groups,
+  ]
+}
+
 function Plans({
   view,
   copy,
@@ -252,17 +373,19 @@ function Plans({
   const [error, setError] = useState<string | null>(null)
   const byCard = view.plans.filter((plan) => plan.eur !== null)
   const inStars = view.plans.filter((plan) => plan.stars !== null)
-  const cards = byCard.length > 0 ? byCard : inStars
+  const shown = byCard.length > 0 ? byCard : inStars
   if (view.status.blocked) return null
-  if (cards.length === 0) return <p className={styles.note}>{copy.plans.none}</p>
-  const month = byCard.find((plan) => plan.days === 30 && !plan.name)
+  if (shown.length === 0) return <p className={styles.note}>{copy.plans.none}</p>
   const starsReady = view.stars_url !== null && inStars.length > 0
   const [starsBefore, starsAfter] = copy.plans.starsLine.split('{list}')
+  const promo = view.promo?.valid ? view.promo.code : undefined
 
-  async function pay(id: string) {
-    setBusy(id)
+  async function pay(offer: PlanOffer) {
+    setBusy(offer.id)
     setError(null)
-    const answer = await payApi(claim, 'checkout', { plan: id, locale })
+    // The code goes along only to a plan it lowers by card.
+    const withPromo = promo && offer.eur_promo != null ? { promo } : {}
+    const answer = await payApi(claim, 'checkout', { plan: offer.id, locale, ...withPromo })
     if (answer.status === 200 && answer.body.url) {
       window.location.assign(answer.body.url)
       return
@@ -273,75 +396,107 @@ function Plans({
     else setError(copy.checkout.failed)
   }
 
+  const groups = groupsOf({ ...view, plans: shown }, copy)
+
   return (
     <section className={styles.plans} aria-labelledby="pay-plans">
       <h2 id="pay-plans" className={styles.sectionTitle}>
         {copy.plans.title}
       </h2>
       {byCard.length > 0 && <p>{copy.plans.lead}</p>}
-      <ul className={`${styles.cards} ${cards.length > 2 ? styles.three : ''}`}>
-        {cards.map((offer) => {
-          // A plan a backend declares itself has no copy here: its questions come with it.
-          const plan = offer.name ? undefined : planOf(offer.id)
-          const year = offer.days >= 365
-          const saving =
-            !offer.name && year && month?.eur && offer.eur
-              ? fill(copy.plans.saving, {
-                  months: Math.round(offer.eur / month.eur),
-                  saving: eur(month.eur * 12 - offer.eur, locale),
-                })
-              : null
-          return (
-            <li key={offer.id} className={styles.card}>
-              <h3 className={styles.cardName}>{planName(copy, offer, locale)}</h3>
-              <p className={styles.price}>
-                {offer.eur !== null ? (
-                  eur(offer.eur, locale)
-                ) : offer.stars !== null ? (
-                  <StarsPrice stars={offer.stars} locale={locale} />
-                ) : null}
-              </p>
-              <ul className={styles.facts}>
-                <li>{fill(copy.plans.period, { days: offer.days })}</li>
-                {plan && (
-                  <li>
-                    {fill(copy.plans.questions, {
-                      questions: count(questionsFor(plan.budget), locale),
-                    })}
+      {groups.map((group) => {
+        const month = group.plans.find(
+          (plan) => plan.days === 30 && !plan.name && plan.eur !== null,
+        )
+        return (
+          <div key={group.id} className={styles.tierGroup}>
+            {group.title && <h3 className={styles.tierTitle}>{group.title}</h3>}
+            <ul className={`${styles.cards} ${group.plans.length > 2 ? styles.three : ''}`}>
+              {group.plans.map((offer) => {
+                // A plan a backend declares itself has no copy here: its questions come with it.
+                const plan = offer.name ? undefined : planOf(offer.id)
+                const year = offer.days >= 365
+                const saving =
+                  !offer.name && year && month?.eur && offer.eur
+                    ? fill(copy.plans.saving, {
+                        months: Math.round(offer.eur / month.eur),
+                        saving: eur(month.eur * 12 - offer.eur, locale),
+                      })
+                    : null
+                const cardPrice = offer.eur_promo ?? offer.eur
+                return (
+                  <li key={offer.id} className={styles.card}>
+                    <h4 className={styles.cardName}>{planName(copy, offer, locale)}</h4>
+                    <p className={styles.price}>
+                      {offer.eur !== null ? (
+                        <Price
+                          now={cardPrice ?? offer.eur}
+                          before={offer.eur}
+                          copy={copy}
+                          locale={locale}
+                        />
+                      ) : offer.stars !== null ? (
+                        <Price
+                          now={offer.stars_promo ?? offer.stars}
+                          before={offer.stars}
+                          copy={copy}
+                          locale={locale}
+                          stars
+                        />
+                      ) : null}
+                    </p>
+                    <ul className={styles.facts}>
+                      <li>{fill(copy.plans.period, { days: offer.days })}</li>
+                      {plan && plan.tier === 'basic' && (
+                        <li>
+                          {fill(copy.plans.questions, {
+                            questions: count(questionsFor(plan.budget), locale),
+                          })}
+                        </li>
+                      )}
+                      {offer.name && offer.questions ? (
+                        <li>
+                          {fill(copy.plans.questions, {
+                            questions: count(offer.questions, locale),
+                          })}
+                        </li>
+                      ) : null}
+                      {plan?.cap && plan.tier === 'basic' && (
+                        <li>
+                          {fill(copy.plans.capped, { cap: count(questionsFor(plan.cap), locale) })}
+                        </li>
+                      )}
+                      {offer.eur !== null && offer.card_renews && (!offer.name || offer.offer) && (
+                        <li>{year ? copy.plans.renewsYear : copy.plans.renewsMonth}</li>
+                      )}
+                      {offer.name && !offer.offer && offer.stars_renews && (
+                        <li>{copy.plans.renewsMonth}</li>
+                      )}
+                      {saving && <li className={styles.saving}>{saving}</li>}
+                      {offer.eur === null && <li>{copy.plans.starsOnly}</li>}
+                    </ul>
+                    {offer.eur !== null && (
+                      <button
+                        type="button"
+                        className={styles.payButton}
+                        onClick={() => pay(offer)}
+                        disabled={busy !== null}
+                        aria-busy={busy === offer.id}
+                      >
+                        {busy === offer.id
+                          ? copy.checkout.opening
+                          : fill(copy.plans.payCard, {
+                              price: eur(cardPrice ?? offer.eur, locale),
+                            })}
+                      </button>
+                    )}
                   </li>
-                )}
-                {offer.name && offer.questions ? (
-                  <li>
-                    {fill(copy.plans.questions, { questions: count(offer.questions, locale) })}
-                  </li>
-                ) : null}
-                {plan?.cap && (
-                  <li>{fill(copy.plans.capped, { cap: count(questionsFor(plan.cap), locale) })}</li>
-                )}
-                {offer.eur !== null && offer.card_renews && !offer.name && (
-                  <li>{year ? copy.plans.renewsYear : copy.plans.renewsMonth}</li>
-                )}
-                {offer.name && offer.stars_renews && <li>{copy.plans.renewsMonth}</li>}
-                {saving && <li className={styles.saving}>{saving}</li>}
-                {offer.eur === null && <li>{copy.plans.starsOnly}</li>}
-              </ul>
-              {offer.eur !== null && (
-                <button
-                  type="button"
-                  className={styles.payButton}
-                  onClick={() => pay(offer.id)}
-                  disabled={busy !== null}
-                  aria-busy={busy === offer.id}
-                >
-                  {busy === offer.id
-                    ? copy.checkout.opening
-                    : fill(copy.plans.payCard, { price: eur(offer.eur, locale) })}
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+                )
+              })}
+            </ul>
+          </div>
+        )
+      })}
       <p className={styles.error} role="alert">
         {error}
       </p>
@@ -355,8 +510,14 @@ function Plans({
             {inStars.map((offer, index) => (
               <span key={offer.id}>
                 {index > 0 && ', '}
-                {planName(copy, offer, locale).toLowerCase()}{' '}
-                <StarsPrice stars={offer.stars ?? 0} locale={locale} />
+                {planName(copy, offer, locale, true).toLowerCase()}{' '}
+                <Price
+                  now={offer.stars_promo ?? offer.stars ?? 0}
+                  before={offer.stars ?? 0}
+                  copy={copy}
+                  locale={locale}
+                  stars
+                />
               </span>
             ))}
             {starsAfter}
@@ -364,6 +525,136 @@ function Plans({
         </div>
       )}
     </section>
+  )
+}
+
+/**
+ * The promo code field (Allay Server 6.37): a discount prices the plans above, a gift
+ * adds its days at once. A link with ?promo= opens it filled in.
+ */
+function Promo({
+  view,
+  copy,
+  claim,
+  locale,
+  code,
+  setCode,
+  notice,
+  moved,
+}: {
+  view: PayView
+  copy: PayCopy
+  claim: string
+  locale: Locale
+  code: string | null
+  setCode: (code: string | null) => void
+  notice: string
+  moved: (view: PayView, text: string) => void
+}) {
+  const [text, setText] = useState(code ?? '')
+  const [state, setState] = useState<{ busy: boolean; message: string }>({
+    busy: false,
+    message: '',
+  })
+  useEffect(() => setText(code ?? ''), [code])
+  const promo = view.promo
+  if (view.status.blocked) return null
+
+  function apply(event: FormEvent) {
+    event.preventDefault()
+    const typed = text.trim()
+    setState({ busy: false, message: '' })
+    setCode(typed || null)
+  }
+
+  async function redeem() {
+    if (!promo?.valid) return
+    setState({ busy: true, message: '' })
+    const answer = await payApi(claim, 'redeem', { promo: promo.code })
+    if (answer.status === 200 && answer.body.server) {
+      setState({ busy: false, message: '' })
+      moved(answer.body as PayView, copy.promo.redeemed)
+      return
+    }
+    const problem = answer.body.error?.problem as keyof PayCopy['promo']['problems'] | undefined
+    let message = copy.promo.failed
+    if (answer.status === 429) {
+      const minutes = Math.max(1, Math.ceil((answer.body.error?.retry_after ?? 3600) / 60))
+      message = fill(copy.promo.tooMany, { minutes })
+    } else if (problem) message = copy.promo.problems[problem] ?? copy.promo.problems.unknown
+    setState({ busy: false, message })
+  }
+
+  let result = notice || state.message
+  if (!result && promo) {
+    if (!promo.valid)
+      result =
+        copy.promo.problems[promo.problem as keyof PayCopy['promo']['problems']] ??
+        copy.promo.problems.unknown
+    else if (promo.kind !== 'gift') result = fill(copy.promo.applied, { code: promo.code })
+  }
+  const gift = promo?.valid && promo.kind === 'gift' ? promo : undefined
+  const giftTier = gift?.gift
+    ? siteTiers.find((tier) => tier.id === gift.gift?.tier)
+      ? copy.plans.tierNames[gift.gift.tier as TierId]
+      : gift.gift.tier
+    : ''
+
+  return (
+    <details className={styles.transfer} open={code !== null || notice !== '' || undefined}>
+      <summary className={styles.transferSummary}>{copy.promo.summary}</summary>
+      <form className={styles.promoForm} onSubmit={apply}>
+        <label className={styles.field}>
+          <span>{copy.promo.label}</span>
+          <input
+            className={styles.input}
+            type="text"
+            name="promo"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={40}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            aria-invalid={(promo && !promo.valid) || undefined}
+            aria-describedby="pay-promo-result"
+            lang={locale}
+          />
+        </label>
+        <div className={styles.promoActions}>
+          <button type="submit" className={styles.quietButton} disabled={state.busy}>
+            {copy.promo.apply}
+          </button>
+          {code !== null && (
+            <button
+              type="button"
+              className={styles.quietButton}
+              onClick={() => setCode(null)}
+              disabled={state.busy}
+            >
+              {copy.promo.remove}
+            </button>
+          )}
+        </div>
+      </form>
+      {gift?.gift && (
+        <div className={styles.promoGift}>
+          <p>{fill(copy.promo.gift, { days: gift.gift.days, tier: giftTier })}</p>
+          <button
+            type="button"
+            className={styles.payButton}
+            onClick={redeem}
+            disabled={state.busy}
+            aria-busy={state.busy}
+          >
+            {copy.promo.redeem}
+          </button>
+        </div>
+      )}
+      <p id="pay-promo-result" className={styles.result} role="status">
+        {result}
+      </p>
+    </details>
   )
 }
 
@@ -552,6 +843,10 @@ export function PayPage({ locale }: { locale: Locale }) {
   const [back, setBack] = useState<Return | null>(null)
   const [round, setRound] = useState(0)
   const timer = useRef<number | undefined>(undefined)
+  // The promo code the page asks about (Allay Server 6.37), from ?promo= or the field; asking waits for the address to be read.
+  const [code, setCode] = useState<string | null>(null)
+  const [started, setStarted] = useState(false)
+  const [notice, setNotice] = useState('')
 
   const navigate = useNavigate()
 
@@ -570,6 +865,10 @@ export function PayPage({ locale }: { locale: Locale }) {
       })
     }
     setBack(checkout ? { since: Date.now(), slow: false, done: false } : null)
+    // Back from a payment the page asks again every few seconds: without the code, which counts each try.
+    const promo = params.get('promo')?.trim().slice(0, 40)
+    if (promo && !checkout) setCode(promo)
+    setStarted(true)
   }, [])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new round asks again on purpose
@@ -578,9 +877,17 @@ export function PayPage({ locale }: { locale: Locale }) {
       setLoad({ kind: 'invalid' })
       return
     }
+    if (!started) return
     let gone = false
-    payApi(claim).then((answer) => {
+    payApi(claim, '', undefined, code ?? undefined).then((answer) => {
       if (gone) return
+      if (answer.status === 429 && code) {
+        // Too many codes tried: say so, and show the plans without one.
+        const minutes = Math.max(1, Math.ceil((answer.body.error?.retry_after ?? 3600) / 60))
+        setNotice(fill(copy.promo.tooMany, { minutes }))
+        setCode(null)
+        return
+      }
       if (answer.status === 404) setLoad({ kind: 'invalid' })
       else if (answer.status !== 200 || !answer.body.server) setLoad({ kind: 'failed' })
       else setLoad({ kind: 'ready', view: answer.body as PayView, at: Date.now() })
@@ -588,7 +895,7 @@ export function PayPage({ locale }: { locale: Locale }) {
     return () => {
       gone = true
     }
-  }, [claim, round])
+  }, [claim, round, code, started])
 
   // Until the payment from Polar reaches the backend, ask again every few seconds.
   useEffect(() => {
@@ -684,6 +991,23 @@ export function PayPage({ locale }: { locale: Locale }) {
         <>
           <Manage view={view} copy={copy} locale={locale} claim={claim} reload={reload} />
           {!view.status.renews && <Plans view={view} copy={copy} locale={locale} claim={claim} />}
+          <Promo
+            view={view}
+            copy={copy}
+            claim={claim}
+            locale={locale}
+            code={code}
+            setCode={(next) => {
+              setNotice('')
+              setCode(next)
+            }}
+            notice={notice}
+            moved={(moved, text) => {
+              setCode(null)
+              setLoad({ kind: 'ready', view: moved, at: Date.now() })
+              setNotice(text)
+            }}
+          />
           {view.transfer && !view.status.renews && (
             <Transfer
               copy={copy}

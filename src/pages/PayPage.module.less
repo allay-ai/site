@@ -516,3 +516,49 @@
   gap: @space-3 @space-4;
   font-weight: 700;
 }
+
+// Allay Server 6.37: plans by tier, personal offers first, and the promo code field.
+.tierGroup + .tierGroup {
+  margin-top: @space-4;
+}
+
+.tierTitle {
+  margin: 0 0 @space-2;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.was {
+  margin-left: @space-1;
+  font-size: 0.8em;
+  color: @color-text-muted;
+}
+
+.promoForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: @space-2;
+  align-items: flex-end;
+  margin-top: @space-2;
+
+  .field {
+    flex: 1 1 14rem;
+  }
+}
+
+.promoActions {
+  display: flex;
+  gap: @space-2;
+}
+
+.promoGift {
+  display: flex;
+  flex-wrap: wrap;
+  gap: @space-2;
+  align-items: center;
+  margin-top: @space-2;
+
+  p {
+    margin: 0;
+  }
+}
