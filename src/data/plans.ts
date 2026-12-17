@@ -107,5 +107,5 @@ export const retention = {
   traceDays: 30,
   exportHours: 24,
   /** The backend's POLICY_REVISION: a consent to an older notice is asked again. */
-  policyRevision: '2026-12-11',
+  policyRevision: '2026-12-17',
 } as const

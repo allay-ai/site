@@ -24,9 +24,9 @@ const sections: LegalSection[] = [
       <>
         <p>
           allay.chat is run by Pavel Erokhin Viktorovich, in Spain, reachable at{' '}
-          <a href="mailto:personal@mairwunnx.com">personal@mairwunnx.com</a> (“we”). These terms
-          cover the hosted Allay backend at allay.chat, its payment pages, and the payment bot
-          @AllayChatBot (“the service”), used through the Allay plugin on a Minecraft server.
+          <a href="mailto:support@allay.chat">support@allay.chat</a> (“we”). These terms cover the
+          hosted Allay backend at allay.chat, its payment pages, and the payment bot @AllayChatBot
+          (“the service”), used through the Allay plugin on a Minecraft server.
         </p>
         <p>
           The plugin and Allay Server are open-source software under the MIT license. Running them
@@ -166,11 +166,11 @@ const sections: LegalSection[] = [
         <p>
           <strong>Right of withdrawal.</strong> If you’re a consumer in the European Union, you may
           withdraw from a purchase within 14 days without giving a reason. Write to{' '}
-          <a href="mailto:personal@mairwunnx.com">personal@mairwunnx.com</a> or to @AllayChatBot
-          with the date of the payment, and the order number for a card payment. Because the service
-          starts at once at your request, a withdrawal returns the price minus the share of the
-          period’s limit already used. A card payment is refunded through Polar to the card that
-          paid, Stars to the Telegram account that paid.
+          <a href="mailto:support@allay.chat">support@allay.chat</a> or to @AllayChatBot with the
+          date of the payment, and the order number for a card payment. Because the service starts
+          at once at your request, a withdrawal returns the price minus the share of the period’s
+          limit already used. A card payment is refunded through Polar to the card that paid, Stars
+          to the Telegram account that paid.
         </p>
         <p>
           Outside the withdrawal period, we refund a period we couldn’t serve because of our own
@@ -375,7 +375,7 @@ export function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
-      updated="Last updated: 11 December 2026"
+      updated="Last updated: 17 December 2026"
       intro={
         <p>
           These terms are for server operators who connect a Minecraft server to allay.chat, with

@@ -576,9 +576,8 @@ export const es: Copy = {
     cta: 'Instalar Allay',
     more: (
       <>
-        ¿Necesitas límites más altos? Escribe a{' '}
-        <a href={links.authorEmail}>personal@mairwunnx.com</a> o a{' '}
-        <a href={links.authorTelegram}>@mairwunnx</a> en Telegram.
+        ¿Necesitas límites más altos? Escribe a <a href={links.supportEmail}>support@allay.chat</a>{' '}
+        o a <a href={links.authorTelegram}>@mairwunnx</a> en Telegram.
       </>
     ),
     how: [

@@ -18,7 +18,7 @@ export const links = {
   moonlands: 'https://minecraft.mairwunnx.com',
   author: 'https://github.com/MairwunNx',
   authorTelegram: 'https://t.me/mairwunnx',
-  authorEmail: 'mailto:personal@mairwunnx.com',
+  supportEmail: 'mailto:support@allay.chat',
   issues: 'https://github.com/allay-ai/site/issues',
 } as const
 

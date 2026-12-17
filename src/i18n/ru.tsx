@@ -565,7 +565,7 @@ export const ru: Copy = {
     cta: 'Установить Allay',
     more: (
       <>
-        Нужны лимиты выше? Напишите на <a href={links.authorEmail}>personal@mairwunnx.com</a> или{' '}
+        Нужны лимиты выше? Напишите на <a href={links.supportEmail}>support@allay.chat</a> или{' '}
         <a href={links.authorTelegram}>@mairwunnx</a> в Telegram.
       </>
     ),

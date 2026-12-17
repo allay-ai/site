@@ -15,10 +15,9 @@ const sections: LegalSection[] = [
       <>
         <p>
           The controller for allay.chat is Pavel Erokhin Viktorovich, in Spain. You can reach us at{' '}
-          <a href="mailto:personal@mairwunnx.com">personal@mairwunnx.com</a> about anything on this
-          page. As Spanish law requires (Art. 10 LSSI), the controller’s tax id and postal address
-          are shown at the bottom of every page to visitors from Spain, and we give them to anyone
-          who asks.
+          <a href="mailto:support@allay.chat">support@allay.chat</a> about anything on this page. As
+          Spanish law requires (Art. 10 LSSI), the controller’s tax id and postal address are shown
+          at the bottom of every page to visitors from Spain, and we give them to anyone who asks.
         </p>
         <p>
           “Allay” here means the hosted backend at allay.chat, this website with its payment pages,
@@ -469,13 +468,13 @@ const sections: LegalSection[] = [
         </p>
         <p>
           For anything else, such as a copy of everything we keep about you, write to{' '}
-          <a href="mailto:personal@mairwunnx.com">personal@mairwunnx.com</a> with your Minecraft
-          name or UUID, or your Telegram user id. We may ask you to prove the account is yours. On
-          erasure, your memories and places, deaths, goals, settings, sessions, agents’ threads,
-          agreement, name, and the traces of your questions go, and your statistics lose even their
-          pseudonym. Copies in our encrypted backups disappear as the backups age out, within 12
-          months; we never restore erased data from them except to recover from a failure, and then
-          erase it again.
+          <a href="mailto:support@allay.chat">support@allay.chat</a> with your Minecraft name or
+          UUID, or your Telegram user id. We may ask you to prove the account is yours. On erasure,
+          your memories and places, deaths, goals, settings, sessions, agents’ threads, agreement,
+          name, and the traces of your questions go, and your statistics lose even their pseudonym.
+          Copies in our encrypted backups disappear as the backups age out, within 12 months; we
+          never restore erased data from them except to recover from a failure, and then erase it
+          again.
         </p>
       </>
     ),
@@ -614,7 +613,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="Last updated: 11 December 2026"
+      updated="Last updated: 17 December 2026"
       intro={
         <p>
           Allay keeps only what it needs to answer and to keep working, encrypts what players say,

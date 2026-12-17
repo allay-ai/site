@@ -567,7 +567,7 @@ export const en: Copy = {
     cta: 'Install Allay',
     more: (
       <>
-        Need higher limits? Write to <a href={links.authorEmail}>personal@mairwunnx.com</a> or to{' '}
+        Need higher limits? Write to <a href={links.supportEmail}>support@allay.chat</a> or to{' '}
         <a href={links.authorTelegram}>@mairwunnx</a> on Telegram.
       </>
     ),
