@@ -587,6 +587,129 @@ export const es: Copy = {
       'Con tarjeta, Polar vende la suscripción como nuestro revendedor, con el IVA incluido, y la cancelas en el portal de cliente de Polar. Telegram solo hace falta para las Stars.',
     ],
   },
+  pay: {
+    meta: {
+      title: 'Pagar Allay – Allay',
+      description:
+        'El plan de tu servidor en allay.chat: su límite, sus servidores y la suscripción con tarjeta o con Telegram Stars.',
+    },
+    loading: 'Allay está buscando tu servidor…',
+    kind: { server: 'Licencia de servidor', solo: 'Licencia Solo, para un jugador' },
+    unnamed: 'Un servidor sin nombre',
+    state: {
+      fresh: 'Aún no hay suscripción. La primera pregunta en el juego empieza la prueba gratis.',
+      trialActive:
+        'La prueba gratis está en marcha. Suscríbete para que Allay siga respondiendo cuando acabe.',
+      trialEnded: 'La prueba gratis terminó. Suscríbete y Allay vuelve a responder al momento.',
+      trialBusy:
+        'Ahora mismo mucha gente está probando Allay y se acabaron las preguntas gratis. Vuelve dentro de {hours} h o suscríbete.',
+      trialBusyLater:
+        'Ahora mismo mucha gente está probando Allay y se acabaron las preguntas gratis. Suscríbete para empezar ya.',
+      renews: 'Suscripción activa. Se renueva el {date}.',
+      renewsStars: 'Suscripción activa. Se renueva con Telegram Stars el {date}.',
+      active: 'Suscripción activa hasta el {date}.',
+      cancelled: 'Suscripción activa hasta el {date}. Su renovación está cancelada.',
+      ended: 'La suscripción terminó el {date}.',
+      blocked:
+        'Este servidor está bloqueado en allay.chat. Escribe a soporte si crees que es un error.',
+    },
+    limit: {
+      label: 'Límite usado',
+      used: '{percent}\u{a0}%',
+      resets: 'Se vuelve a llenar el {date}',
+      trialEnds: 'La prueba termina el {date}',
+    },
+    network: {
+      title: '{count} servidores con esta licencia',
+      note: 'Una suscripción cubre toda la red: sus servidores comparten un límite.',
+      software: 'Software desconocido',
+      lastSeen: 'Última pregunta el {date}',
+    },
+    plans: {
+      title: 'Suscríbete',
+      lead: 'Paga con tarjeta a través de Polar, la tienda que vende Allay. Cancela cuando quieras en el portal de Polar.',
+      names: { week: 'Semana', month: 'Mes', year: 'Año' },
+      period: '{days} días',
+      questions: 'Unas {questions} preguntas',
+      capped: 'Como mucho {cap} de ellas cada 30 días',
+      renewsMonth: 'Se renueva cada mes hasta que canceles',
+      renewsYear: 'Se renueva cada año hasta que canceles',
+      saving: 'El precio de {months} meses: {saving} menos que un año de meses',
+      payCard: 'Pagar {price}',
+      starsOnly: 'Solo con Telegram Stars',
+      starsLine: 'Con Telegram Stars: {list}.',
+      payStars: 'Pagar con Stars',
+      none: 'Ahora no hay nada a la venta para esta licencia.',
+    },
+    checkout: {
+      opening: 'Abriendo Polar…',
+      unavailable: 'Este plan no se puede pagar con tarjeta ahora. Recarga la página.',
+      tooMany: 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
+      failed: 'Polar no respondió. Prueba dentro de un minuto.',
+    },
+    waiting: {
+      title: 'Pago recibido',
+      body: 'Polar lo está confirmando. Esta página se actualiza sola.',
+      slow: 'Tarda más de lo normal. Deja la página abierta o mira /allay status en el juego dentro de unos minutos.',
+    },
+    done: {
+      title: 'Suscripción activa',
+      steps: [
+        'Allay vuelve a responder al momento, sin reiniciar.',
+        <>
+          <code>/allay status</code> muestra el plan y el límite.
+        </>,
+        'Polar te envía el recibo por correo. Guárdalo: su número de pedido mueve la suscripción si alguna vez pierdes license.key.',
+      ],
+      back: 'Volver al servidor',
+    },
+    manage: {
+      title: 'Tu suscripción',
+      portal: 'Abrir el portal de Polar',
+      portalNote:
+        'Allí cancelas o cambias la tarjeta. Polar te deja entrar con un código que llega al correo de quien pagó.',
+      bot: 'Abrir @AllayChatBot',
+      botNote: 'Esta suscripción se renueva con Telegram Stars. Detenla en el bot.',
+    },
+    solo: {
+      title: 'El jugador',
+      bound: 'Una licencia Solo responde a un jugador, el primero que preguntó.',
+      free: 'La licencia espera a su jugador: se la queda el primero que pregunte.',
+      release: 'Pasarla a otro jugador',
+      released: 'Hecho. La licencia será del siguiente jugador que pregunte.',
+      wait: 'Podrás pasarla de nuevo el {date}.',
+      failed: 'No salió bien. Prueba dentro de un minuto.',
+    },
+    transfer: {
+      summary: 'Ya tengo una suscripción',
+      lead: '¿Perdiste license.key o reinstalaste el servidor? Mueve aquí tu suscripción con tarjeta con el correo y el número de pedido del recibo de Polar. La clave antigua deja de funcionar.',
+      email: 'Correo',
+      order: 'Número de pedido',
+      orderHelp: 'Tal como aparece en el recibo de Polar.',
+      submit: 'Mover la suscripción',
+      notFound:
+        'Ninguna suscripción con tarjeta coincide con este correo y este número de pedido. Revisa los dos en el recibo de Polar.',
+      tooMany: 'Demasiados intentos. Prueba dentro de {minutes} min.',
+      failed: 'Polar no respondió. Prueba dentro de un minuto.',
+      done: 'La suscripción pasó a este servidor. La clave antigua ya no funciona.',
+    },
+    invalid: {
+      title: 'Este enlace caducó',
+      copy: 'Copiar /allay link',
+      body: (
+        <>
+          Un enlace de pago dura 24 horas, y uno nuevo sustituye al anterior. Escribe{' '}
+          <code>/allay link</code> en el juego para tener uno nuevo.
+        </>
+      ),
+      front: 'Portada',
+    },
+    failed: {
+      title: 'allay.chat no respondió',
+      body: 'Puede que se esté reiniciando. Prueba dentro de un minuto.',
+      retry: 'Reintentar',
+    },
+  },
   faq: {
     title: 'Lo que preguntan los dueños de servidores',
     items: [

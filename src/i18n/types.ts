@@ -187,6 +187,118 @@ export type Copy = {
     more: ReactNode
     how: ReactNode[]
   }
+  /** The pay page, /pay/<claim code>/: what a server has, and paying for it. */
+  pay: PayCopy
   faq: { title: string; items: Question[] }
   closing: { title: string; body: ReactNode; cta: string; address: string }
+}
+
+/** The pay page's texts. Placeholders in {braces} are filled by the page. */
+export type PayCopy = {
+  meta: { title: string; description: string }
+  /** While the page asks the backend. */
+  loading: string
+  kind: { server: string; solo: string }
+  /** A server that never told its name. */
+  unnamed: string
+  /** The one line under the name that says where the server stands. */
+  state: {
+    fresh: string
+    trialActive: string
+    trialEnded: string
+    /** With {hours}. */
+    trialBusy: string
+    trialBusyLater: string
+    /** With {date} in each. */
+    renews: string
+    renewsStars: string
+    /** Paid and not renewing by its nature: a week, or a year in Stars. */
+    active: string
+    /** A monthly subscription whose renewal was stopped. */
+    cancelled: string
+    ended: string
+    blocked: string
+  }
+  limit: {
+    label: string
+    /** With {percent}. */
+    used: string
+    /** With {date}. */
+    resets: string
+    /** A trial's limit, which never fills up again, with {date}. */
+    trialEnds: string
+  }
+  network: {
+    /** With {count}. */
+    title: string
+    note: string
+    software: string
+    /** With {date}. */
+    lastSeen: string
+  }
+  plans: {
+    title: string
+    lead: string
+    names: Record<PlanId, string>
+    /** With {days}. */
+    period: string
+    /** With {questions}. */
+    questions: string
+    /** A year's cap in each 30 days, with {cap}. */
+    capped: string
+    renewsMonth: string
+    renewsYear: string
+    /** The year's saving, with {months} and {saving}. */
+    saving: string
+    /** The button on a card, with {price}. */
+    payCard: string
+    starsOnly: string
+    /** Under the cards, the plans in Stars, with {list}. */
+    starsLine: string
+    payStars: string
+    /** No plan is sold to this license now. */
+    none: string
+  }
+  checkout: {
+    opening: string
+    unavailable: string
+    tooMany: string
+    failed: string
+  }
+  /** Back from Polar with ?checkout=…, until the payment reaches the backend. */
+  waiting: { title: string; body: string; slow: string }
+  done: { title: string; steps: ReactNode[]; back: string }
+  manage: {
+    title: string
+    portal: string
+    portalNote: string
+    bot: string
+    botNote: string
+  }
+  solo: {
+    title: string
+    bound: string
+    free: string
+    release: string
+    released: string
+    /** With {date}. */
+    wait: string
+    failed: string
+  }
+  transfer: {
+    summary: string
+    lead: string
+    email: string
+    order: string
+    orderHelp: string
+    submit: string
+    /** Every mismatch, never saying which half. */
+    notFound: string
+    /** With {minutes}. */
+    tooMany: string
+    failed: string
+    done: string
+  }
+  invalid: { title: string; body: ReactNode; copy: string; front: string }
+  failed: { title: string; body: string; retry: string }
 }

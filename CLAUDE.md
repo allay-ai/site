@@ -18,11 +18,12 @@ The source of allay.chat: the front page of Allay (the AI helper for Minecraft s
 | `src/data/site.ts` | Every outside address, Allay's builds by platform (the Fabric and NeoForge mods once they ship), and the stores (Hangar, CurseForge; Modrinth once its review ends) |
 | `src/components/home/` | The front page's sections; the hero plays the plugin's own capture (`public/shots/<locale>/status.mp4`) with a pause button |
 | `src/components/gallery/` | `/gallery/` in each language (`GalleryPage`, the header's “Media”): every capture of `public/shots/<locale>/` on a strip that slides one at a time, the game's arrows and the keyboard turning it, thumbnails under it. The front page keeps the best: the recordings one under another, two stills, and a button to the rest |
-| `src/pages/` | The routes: `HomePage`, `GalleryPage`, `WikiPage`, `PrivacyPage`, `TermsPage`, `NotFoundPage`, `ErrorPage` |
+| `src/pages/` | The routes: `HomePage`, `GalleryPage`, `PayPage`, `WikiPage`, `PrivacyPage`, `TermsPage`, `NotFoundPage`, `ErrorPage` |
+| `src/pages/PayPage.tsx` | `/pay/<claim code>/` in each language, where `/allay link` sends an admin: everything comes from allay-ai/server's `GET /api/v2/pay/<code>` and its `checkout`, `release`, and `transfer` (the backend's `pay.controller.ts` and wiki “HTTP API”), on the same origin, so `connect-src 'self'` covers it. The prerendered `/pay/`, `/ru/pay/`, `/es/pay/` show only the loading state and stay out of the sitemap (`noindex`); after a card payment Polar sends the admin back with `?checkout=…`, and the page asks again every 3 seconds until the webhook makes the subscription active |
 | `src/wiki/content.ts` | The rendered wiki: the index, and each page's HTML as its own chunk |
 | `tools/content.mjs` | Fetches both wikis into `.content/`, renders them into `src/generated/`, takes the front page's compose files from the wikis, and asks GitHub for the newest releases |
 | `tools/prerender.mjs` | Writes `dist/<path>/index.html` for every page, `404.html`, `sitemap.xml`, and `wiki-version.json` |
-| `worker/index.ts` | Passes `/api/*`, `/admin`, `/admin/*` to `ORIGIN`, and serves `/download/allay-<platform>[-X.Y.Z].jar` from the GitHub release itself, since itzg's downloader refuses GitHub's redirect (itzg/mc-image-helper#913); tests in `worker/index.test.ts` |
+| `worker/index.ts` | Answers `/pay/<code>/` (and under `/ru/`, `/es/`) with that language's prerendered pay page, `noindex` and `no-referrer`, since the code is a key for 24 hours (`payPage`). Passes `/api/*`, `/admin`, `/admin/*` to `ORIGIN`, and serves `/download/allay-<platform>[-X.Y.Z].jar` from the GitHub release itself, since itzg's downloader refuses GitHub's redirect (itzg/mc-image-helper#913); tests in `worker/index.test.ts` |
 | `public/_headers` | CSP, HSTS, and the other security headers of every static file |
 
 ## Rules that keep it working

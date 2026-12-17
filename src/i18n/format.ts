@@ -22,6 +22,59 @@ export function eur(amount: number, locale: FormatLocale): string {
   return locale === 'en' ? `€${number}` : `${number}\u00a0€`
 }
 
+const months = {
+  en: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+  ru: [
+    'января',
+    'февраля',
+    'марта',
+    'апреля',
+    'мая',
+    'июня',
+    'июля',
+    'августа',
+    'сентября',
+    'октября',
+    'ноября',
+    'декабря',
+  ],
+  es: [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ],
+} as const
+
+/** A day in UTC, as the backend keeps it: 15 December 2026, 15 декабря 2026, 15 de diciembre de 2026. */
+export function day(iso: string, locale: FormatLocale): string {
+  const at = new Date(iso)
+  const [d, m, y] = [at.getUTCDate(), months[locale][at.getUTCMonth()], at.getUTCFullYear()]
+  if (locale === 'es') return `${d} de ${m} de ${y}`
+  return `${d} ${m} ${y}`
+}
+
 /** US dollars with cents: $0.75 in English, 0,75 $ in Russian and Spanish. */
 export function usd(amount: number, locale: FormatLocale): string {
   const number = amount.toFixed(2).replace('.', decimalSeparator[locale])

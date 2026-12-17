@@ -9,6 +9,7 @@ import worker, {
   isBackendPath,
   localeRedirect,
   originRequest,
+  payShell,
   releaseAsset,
   withLegalNotice,
   withRange,
@@ -423,5 +424,51 @@ describe('withRange', () => {
     assert.equal(whole.headers.get('accept-ranges'), 'bytes')
     const page = new Response('x', { headers: { 'content-type': 'text/html' } })
     assert.equal(await withRange(page, asking('bytes=0-1')), page)
+  })
+})
+
+describe('payShell', () => {
+  it('serves every claim code from the prerendered page of its language', () => {
+    assert.deepEqual(payShell('/pay/AbC_-123456789xy/'), { shell: '/pay/' })
+    assert.deepEqual(payShell('/ru/pay/AbC_-123456789xy/'), { shell: '/ru/pay/' })
+    assert.deepEqual(payShell('/es/pay/x/'), { shell: '/es/pay/' })
+  })
+
+  it('adds the slash, and leaves other paths alone', () => {
+    assert.deepEqual(payShell('/pay/AbC'), { slash: '/pay/AbC/' })
+    for (const path of [
+      '/pay/',
+      '/pay',
+      '/de/pay/x/',
+      '/pay/a/b/',
+      '/pay/a.b/',
+      '/pay/%2e%2e/',
+      '/wiki/pay/x/',
+    ]) {
+      assert.equal(payShell(path), null, path)
+    }
+  })
+})
+
+describe('fetch of a pay page', () => {
+  it('answers the shell with noindex and no Referer, and keeps the query on the slash', async () => {
+    const e = env()
+    const page = await worker.fetch(
+      new Request('https://allay.chat/ru/pay/AbC_-123456789xy/?checkout=chk_1'),
+      e,
+    )
+    assert.equal(page.status, 200)
+    assert.deepEqual(e.assetPaths, ['/ru/pay/'])
+    assert.equal(page.headers.get('x-robots-tag'), 'noindex')
+    assert.equal(page.headers.get('referrer-policy'), 'no-referrer')
+    const slash = await worker.fetch(new Request('https://allay.chat/pay/AbC?checkout=chk_1'), e)
+    assert.equal(slash.status, 308)
+    assert.equal(slash.headers.get('location'), '/pay/AbC/?checkout=chk_1')
+  })
+
+  it('never sends the page to the backend', async () => {
+    const seen = stubOrigin(() => new Response('origin'))
+    await worker.fetch(new Request('https://allay.chat/pay/AbC/'), env())
+    assert.equal(seen.length, 0)
   })
 })
