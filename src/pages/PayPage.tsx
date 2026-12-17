@@ -23,6 +23,9 @@ type PlanOffer = {
   eur: number | null
   stars_renews: boolean
   card_renews: boolean
+  /** A plan the backend's own allay.toml declares (Allay Server 6.37): its names by language and about how many questions it buys. */
+  name?: Record<string, string>
+  questions?: number | null
 }
 
 export type PayView = {
@@ -108,9 +111,11 @@ function planOf(id: string): Plan<string> | undefined {
   return [...serverPlans, ...soloPlans].find((plan) => plan.id === id)
 }
 
-function planName(copy: PayCopy, id: string): string {
-  const base = id.replace('solo_', '') as keyof PayCopy['plans']['names']
-  return copy.plans.names[base] ?? id
+/** A plan's name: the site's own words for the backend's built-in plans, the names a backend's allay.toml gives the rest. */
+function planName(copy: PayCopy, offer: PlanOffer, locale: Locale): string {
+  if (offer.name) return offer.name[locale] || offer.name.en || offer.id
+  const base = offer.id.replace('solo_', '') as keyof PayCopy['plans']['names']
+  return copy.plans.names[base] ?? offer.id
 }
 
 function StarsPrice({ stars, locale }: { stars: number; locale: Locale }) {
@@ -250,7 +255,7 @@ function Plans({
   const cards = byCard.length > 0 ? byCard : inStars
   if (view.status.blocked) return null
   if (cards.length === 0) return <p className={styles.note}>{copy.plans.none}</p>
-  const month = byCard.find((plan) => plan.days === 30)
+  const month = byCard.find((plan) => plan.days === 30 && !plan.name)
   const starsReady = view.stars_url !== null && inStars.length > 0
   const [starsBefore, starsAfter] = copy.plans.starsLine.split('{list}')
 
@@ -276,10 +281,11 @@ function Plans({
       {byCard.length > 0 && <p>{copy.plans.lead}</p>}
       <ul className={`${styles.cards} ${cards.length > 2 ? styles.three : ''}`}>
         {cards.map((offer) => {
-          const plan = planOf(offer.id)
+          // A plan a backend declares itself has no copy here: its questions come with it.
+          const plan = offer.name ? undefined : planOf(offer.id)
           const year = offer.days >= 365
           const saving =
-            year && month?.eur && offer.eur
+            !offer.name && year && month?.eur && offer.eur
               ? fill(copy.plans.saving, {
                   months: Math.round(offer.eur / month.eur),
                   saving: eur(month.eur * 12 - offer.eur, locale),
@@ -287,7 +293,7 @@ function Plans({
               : null
           return (
             <li key={offer.id} className={styles.card}>
-              <h3 className={styles.cardName}>{planName(copy, offer.id)}</h3>
+              <h3 className={styles.cardName}>{planName(copy, offer, locale)}</h3>
               <p className={styles.price}>
                 {offer.eur !== null ? (
                   eur(offer.eur, locale)
@@ -304,12 +310,18 @@ function Plans({
                     })}
                   </li>
                 )}
+                {offer.name && offer.questions ? (
+                  <li>
+                    {fill(copy.plans.questions, { questions: count(offer.questions, locale) })}
+                  </li>
+                ) : null}
                 {plan?.cap && (
                   <li>{fill(copy.plans.capped, { cap: count(questionsFor(plan.cap), locale) })}</li>
                 )}
-                {offer.eur !== null && offer.card_renews && (
+                {offer.eur !== null && offer.card_renews && !offer.name && (
                   <li>{year ? copy.plans.renewsYear : copy.plans.renewsMonth}</li>
                 )}
+                {offer.name && offer.stars_renews && <li>{copy.plans.renewsMonth}</li>}
                 {saving && <li className={styles.saving}>{saving}</li>}
                 {offer.eur === null && <li>{copy.plans.starsOnly}</li>}
               </ul>
@@ -343,7 +355,7 @@ function Plans({
             {inStars.map((offer, index) => (
               <span key={offer.id}>
                 {index > 0 && ', '}
-                {planName(copy, offer.id).toLowerCase()}{' '}
+                {planName(copy, offer, locale).toLowerCase()}{' '}
                 <StarsPrice stars={offer.stars ?? 0} locale={locale} />
               </span>
             ))}
