@@ -109,6 +109,17 @@ const sections: LegalSection[] = [
               <td>While the license exists, then as Spanish law requires (six years)</td>
             </tr>
             <tr>
+              <td>
+                Sign-ins to the server control panel: one-time links as hashes, sessions, and the
+                server’s journal
+              </td>
+              <td>Letting a server’s operator manage it on the web</td>
+              <td>
+                A link 10 minutes or until used, a session 24 hours without use and at most 7 days,
+                the journal {retention.auditDays} days
+              </td>
+            </tr>
+            <tr>
               <td>Backups of all of the above, encrypted</td>
               <td>Recovering from a failure</td>
               <td>Up to 12 months, then gone by themselves</td>
@@ -131,7 +142,10 @@ const sections: LegalSection[] = [
         <p>
           The website sets no cookies, runs no analytics, and loads no fonts, scripts, or images
           from other companies. If you pick a light or dark theme or a language, your browser
-          remembers it in its own storage; it never reaches us.
+          remembers it in its own storage; it never reaches us. The server control panel under{' '}
+          <code>/panel/</code> and our admin panel under <code>/admin/</code> are part of the
+          backend, not of these pages: they set one cookie each, only to keep you signed in (see
+          “The server control panel”).
         </p>
         <p>
           Cloudflare delivers the pages and protects them from attacks. To do that it processes your
@@ -352,6 +366,31 @@ const sections: LegalSection[] = [
           deleted, and never write it to logs. We rely on our legitimate interest in preventing
           abuse of free trials (Art. 6(1)(f) GDPR).
         </p>
+        <h3>The server control panel</h3>
+        <p>
+          Since Allay 7.0, each server on allay.chat has its own panel at allay.chat/panel/. An
+          operator runs <code>/allay panel</code> in the game, and the plugin asks us for a link
+          that works once, for 10 minutes. Its key sits after the <code>#</code>, so it reaches no
+          log and no other site. Whoever pays for the server in Telegram Stars gets such a link from
+          @AllayChatBot, and the code of an older plugin’s pay link opens the panel too. We keep a
+          link only as a hash.
+        </p>
+        <p>
+          Opening the link signs you in with the cookie <code>allay_panel</code>, which only the
+          panel’s own requests carry. The session ends after 24 hours without use and at most after
+          7 days, or at once when you sign out everywhere or the license is blocked. We need it to
+          give you the panel you asked for (Art. 6(1)(b) GDPR).
+        </p>
+        <p>
+          The panel shows that one server and nothing of any other: its plan and how much of the
+          limit is used (with your own key, what the key spent), its servers, its payments, its
+          players by name, UUID, and face from the player directory, its bans, and who signed in. A
+          player with full privacy on appears under a pseudonym only, and whoever pays in Stars
+          without operator rights sees no players at all. The panel never shows what players asked,
+          what Allay answered, or what it remembers, and it can’t erase a player’s data. The
+          server’s journal records each link, sign-in, and block, with the player who asked for the
+          link as a pseudonym, for {retention.auditDays} days.
+        </p>
         <h3>Addresses</h3>
         <p>
           The backend uses the IP address a request comes from to limit how many licenses and
@@ -399,10 +438,10 @@ const sections: LegalSection[] = [
             search query Allay wrote, not the conversation.
           </li>
           <li>
-            <strong>mc-heads.net</strong>: draws players’ faces for our admin panel. Our backend,
-            not your browser, asks it for a face by the player’s UUID (or by name on servers without
-            Mojang accounts) and keeps the picture for 6 hours. Players with full privacy on aren’t
-            looked up.
+            <strong>mc-heads.net</strong>: draws players’ faces for our admin panel and the server
+            control panel. Our backend, not your browser, asks it for a face by the player’s UUID
+            (or by name on servers without Mojang accounts) and keeps the picture for 6 hours.
+            Players with full privacy on aren’t looked up.
           </li>
           <li>
             <strong>Telegram</strong>: runs @AllayChatBot and Telegram Stars. Telegram processes
@@ -613,7 +652,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="Last updated: 17 December 2026"
+      updated="Last updated: 18 December 2026"
       intro={
         <p>
           Allay keeps only what it needs to answer and to keep working, encrypts what players say,
