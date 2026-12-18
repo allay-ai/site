@@ -137,7 +137,17 @@
   height: 20px;
 }
 
+// From a tablet the bar is taller and wider, and the folded links follow it.
 @media @screen-md {
+  .nav {
+    top: 72px;
+    padding-inline: @gutter-wide;
+  }
+}
+
+// The links fit beside the brand, the languages, and the buttons only from here:
+// in Russian they run past the brand below it.
+@media @screen-xl {
   .nav {
     display: flex;
     position: static;
