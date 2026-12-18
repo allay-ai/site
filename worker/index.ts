@@ -3,8 +3,8 @@
 // pages here too (run_worker_first), only to add Spain's legal notice for
 // visitors from Spain (withLegalNotice), to open the front page in the visitor's
 // language (localeRedirect), to answer byte ranges of the videos (withRange), the
-// jars under /download/ (download), the pay page of every claim code (payPage), and the backend's paths: the plugin's API, Telegram's webhook, and the admin
-// panel. Those go to the origin, the Allay
+// jars under /download/ (download), old pay links (payTarget), and the backend's paths: the plugin's API, Telegram's
+// webhook, the admin panel, and the server's control panel. Those go to the origin, the Allay
 // backend behind a Cloudflare Tunnel, as they came: method, headers, body, and
 // the answer as a stream, so the chat's server-sent events reach the plugin
 // token by token.
@@ -30,7 +30,9 @@ export function isBackendPath(pathname: string): boolean {
     pathname === '/api' ||
     pathname.startsWith('/api/') ||
     pathname === '/admin' ||
-    pathname.startsWith('/admin/')
+    pathname.startsWith('/admin/') ||
+    pathname === '/panel' ||
+    pathname.startsWith('/panel/')
   )
 }
 
@@ -279,41 +281,31 @@ export async function withRange(response: Response, request: Request): Promise<R
   return new Response(part, { status: 206, headers })
 }
 
-// The pay page: /allay link hands an operator allay.chat/pay/<claim code>/, and
-// the same page lives at /ru/pay/<code>/ and /es/pay/<code>/. Every code shares
-// one prerendered page per language (dist/pay/index.html and the like), which
-// asks the backend's /api/v2/pay/<code> on the same origin for the rest, so the
-// CSP's connect-src 'self' covers it and nothing needs a proxy here.
-const payPath = /^\/((?:ru|es)\/)?pay\/([A-Za-z0-9_-]{1,64})(\/?)$/
+// Old pay links: plugins before 7.0 hand an operator allay.chat/pay/<claim code>/
+// (or the same under /ru/ and /es/). The pay page now lives in the server's
+// control panel on the backend, so every such link goes to the panel's enter
+// page with the code after #, where no log or Referer sees it; the page trades
+// it for a session. A query (a Polar checkout's ?checkout=, a ?promo=) comes along.
+const payPath = /^\/(?:(?:ru|es)\/)?pay(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/
 
-/** The prerendered page a pay page's path is served from, a redirect to its slash, or null for any other path. */
-export function payShell(pathname: string): { shell: string } | { slash: string } | null {
+/** Where an old pay link leads: the panel's enter page with its code, /panel/ without one, or null for any other path. */
+export function payTarget(pathname: string, search = ''): string | null {
   const match = pathname.match(payPath)
   if (!match) return null
-  if (!match[3]) return { slash: `${pathname}/` }
-  return { shell: `/${match[1] ?? ''}pay/` }
+  return match[1] ? `/panel/enter${search}#claim=${match[1]}` : '/panel/'
 }
 
-/**
- * The pay page for one code. The code in the address is a key for 24 hours, so
- * the page goes to no search engine and no other site learns it from a Referer.
- */
-export async function payPage(request: Request, env: Env): Promise<Response> {
-  const url = new URL(request.url)
-  const found = payShell(url.pathname)
-  if (!found) return new Response(null, { status: 404 })
-  if ('slash' in found) {
-    return new Response(null, {
-      status: 308,
-      headers: { location: `${found.slash}${url.search}`, 'cache-control': 'no-store' },
-    })
-  }
-  const shell = await env.ASSETS.fetch(new Request(new URL(found.shell, url), request))
-  const headers = new Headers(shell.headers)
-  headers.set('x-robots-tag', 'noindex')
-  headers.set('referrer-policy', 'no-referrer')
-  headers.set('cache-control', 'no-cache')
-  return new Response(shell.body, { status: shell.status, statusText: shell.statusText, headers })
+/** The redirect of an old pay link. The code is a key, so no cache keeps it and no Referer carries it. */
+export function payRedirect(location: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location,
+      'cache-control': 'no-store',
+      'referrer-policy': 'no-referrer',
+      'x-robots-tag': 'noindex',
+    },
+  })
 }
 
 // The plugin's and the mods' jars, as allay.chat/download/allay-<platform>.jar
@@ -380,7 +372,8 @@ export default {
     const asset = releaseAsset(url.pathname)
     if (asset) return download(request, asset)
     if (!isBackendPath(url.pathname)) {
-      if (payShell(url.pathname)) return withLegalNotice(await payPage(request, env), request, env)
+      const pay = payTarget(url.pathname, url.search)
+      if (pay) return payRedirect(pay)
       const redirect = localeRedirect(request)
       if (redirect) return redirect
       const response = await withRange(await env.ASSETS.fetch(request), request)

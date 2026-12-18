@@ -11,17 +11,26 @@
     // The script runs for the backend's paths, which it passes on, and for the
     // pages, to which it adds Spain's legal notice (LEGAL_NOTICE). Assets are
     // answered straight from dist/ without it. Every response from dist/ gets the
-    // headers in public/_headers.
+    // headers in public/_headers. A * here crosses slashes, so an exclusion by
+    // extension alone (“!/*.js”) would also keep the panels' own scripts under
+    // /admin/ and /panel/ from the backend: exclude this site's folders and root
+    // files by name. A file left out still works, through the script. The videos
+    // under /shots/ need the script for byte ranges (withRange).
     "run_worker_first": [
       "/*",
       "!/assets/*",
       "!/wiki-media/*",
-      "!/*.png",
-      "!/*.js",
-      "!/*.css",
-      "!/*.txt",
-      "!/*.xml",
-      "!/*.json"
+      "!/mc/*",
+      "!/shots/*.png",
+      "!/theme.js",
+      "!/favicon.png",
+      "!/apple-touch-icon.png",
+      "!/icon-512.png",
+      "!/logo.png",
+      "!/og-image.png",
+      "!/robots.txt",
+      "!/sitemap.xml",
+      "!/wiki-version.json"
     ],
     // Every page is a prerendered dist/<path>/index.html, served at <path>/;
     // /privacy redirects to /privacy/. Anything else gets the prerendered

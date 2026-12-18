@@ -9,7 +9,7 @@ import worker, {
   isBackendPath,
   localeRedirect,
   originRequest,
-  payShell,
+  payTarget,
   releaseAsset,
   withLegalNotice,
   withRange,
@@ -48,7 +48,7 @@ function stubOrigin(handler: (request: Request) => Response | Promise<Response>)
 }
 
 describe('isBackendPath', () => {
-  it('takes the API and the admin panel', () => {
+  it('takes the API, the admin panel, and the server control panel', () => {
     for (const path of [
       '/api',
       '/api/health',
@@ -57,13 +57,26 @@ describe('isBackendPath', () => {
       '/admin',
       '/admin/',
       '/admin/settings',
+      '/panel',
+      '/panel/',
+      '/panel/enter',
+      '/panel/assets/index-1a2b3c.js',
     ]) {
       assert.equal(isBackendPath(path), true, path)
     }
   })
 
   it('leaves pages alone', () => {
-    for (const path of ['/', '/wiki/', '/apis', '/administration', '/ru/', '/assets/x.js']) {
+    for (const path of [
+      '/',
+      '/wiki/',
+      '/apis',
+      '/administration',
+      '/panels/',
+      '/ru/panel/',
+      '/ru/',
+      '/assets/x.js',
+    ]) {
       assert.equal(isBackendPath(path), false, path)
     }
   })
@@ -427,48 +440,69 @@ describe('withRange', () => {
   })
 })
 
-describe('payShell', () => {
-  it('serves every claim code from the prerendered page of its language', () => {
-    assert.deepEqual(payShell('/pay/AbC_-123456789xy/'), { shell: '/pay/' })
-    assert.deepEqual(payShell('/ru/pay/AbC_-123456789xy/'), { shell: '/ru/pay/' })
-    assert.deepEqual(payShell('/es/pay/x/'), { shell: '/es/pay/' })
+describe('payTarget', () => {
+  it('sends an old pay link to the panel’s enter page with the code after #', () => {
+    assert.equal(payTarget('/pay/AbC_-123456789xy/'), '/panel/enter#claim=AbC_-123456789xy')
+    assert.equal(payTarget('/ru/pay/AbC_-123456789xy/'), '/panel/enter#claim=AbC_-123456789xy')
+    assert.equal(payTarget('/es/pay/x'), '/panel/enter#claim=x')
+    assert.equal(payTarget('/pay/AbC/', '?checkout=chk_1'), '/panel/enter?checkout=chk_1#claim=AbC')
   })
 
-  it('adds the slash, and leaves other paths alone', () => {
-    assert.deepEqual(payShell('/pay/AbC'), { slash: '/pay/AbC/' })
+  it('sends a pay link without a code to the panel', () => {
+    for (const path of ['/pay/', '/pay', '/ru/pay/', '/es/pay']) {
+      assert.equal(payTarget(path), '/panel/', path)
+    }
+  })
+
+  it('leaves other paths alone', () => {
     for (const path of [
-      '/pay/',
-      '/pay',
       '/de/pay/x/',
       '/pay/a/b/',
       '/pay/a.b/',
       '/pay/%2e%2e/',
       '/wiki/pay/x/',
+      '/payment/',
     ]) {
-      assert.equal(payShell(path), null, path)
+      assert.equal(payTarget(path), null, path)
     }
   })
 })
 
-describe('fetch of a pay page', () => {
-  it('answers the shell with noindex and no Referer, and keeps the query on the slash', async () => {
+describe('fetch of an old pay link', () => {
+  it('redirects into the panel without a cache, a Referer, or an index', async () => {
+    const seen = stubOrigin(() => new Response('origin'))
     const e = env()
-    const page = await worker.fetch(
+    const response = await worker.fetch(
       new Request('https://allay.chat/ru/pay/AbC_-123456789xy/?checkout=chk_1'),
       e,
     )
-    assert.equal(page.status, 200)
-    assert.deepEqual(e.assetPaths, ['/ru/pay/'])
-    assert.equal(page.headers.get('x-robots-tag'), 'noindex')
-    assert.equal(page.headers.get('referrer-policy'), 'no-referrer')
-    const slash = await worker.fetch(new Request('https://allay.chat/pay/AbC?checkout=chk_1'), e)
-    assert.equal(slash.status, 308)
-    assert.equal(slash.headers.get('location'), '/pay/AbC/?checkout=chk_1')
-  })
-
-  it('never sends the page to the backend', async () => {
-    const seen = stubOrigin(() => new Response('origin'))
-    await worker.fetch(new Request('https://allay.chat/pay/AbC/'), env())
+    assert.equal(response.status, 302)
+    assert.equal(
+      response.headers.get('location'),
+      '/panel/enter?checkout=chk_1#claim=AbC_-123456789xy',
+    )
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer')
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex')
+    assert.deepEqual(e.assetPaths, [])
     assert.equal(seen.length, 0)
+  })
+})
+
+describe('fetch of the server control panel', () => {
+  it('passes /panel/ and its assets to the origin', async () => {
+    const seen = stubOrigin(
+      () => new Response('panel', { headers: { 'content-type': 'text/html' } }),
+    )
+    const e = env()
+    for (const path of ['/panel/', '/panel/enter', '/panel/assets/index-1a2b3c.js']) {
+      const response = await worker.fetch(new Request(`https://allay.chat${path}`), e)
+      assert.equal(await response.text(), 'panel', path)
+    }
+    assert.deepEqual(
+      seen.map((request) => new URL(request.url).pathname),
+      ['/panel/', '/panel/enter', '/panel/assets/index-1a2b3c.js'],
+    )
+    assert.deepEqual(e.assetPaths, [])
   })
 })
