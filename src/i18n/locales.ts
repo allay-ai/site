@@ -27,22 +27,6 @@ export function galleryPath(locale: Locale): string {
   return `${homePath(locale)}gallery/`
 }
 
-/**
- * The pay page of a claim code from /allay link, in a language. Its own address is
- * allay.chat/pay/<code>/, which the backend hands out; /ru/pay/<code>/ and
- * /es/pay/<code>/ are the same page in the other languages. Without a code it is
- * the empty page the Worker serves for every code.
- */
-export function payPath(locale: Locale, claim?: string): string {
-  return `${homePath(locale)}pay/${claim ? `${encodeURIComponent(claim)}/` : ''}`
-}
-
-/** The claim code of a pay page's path, '' for /pay/ itself, or null for any other path. */
-export function payClaimOf(pathname: string): string | null {
-  const match = pathname.match(/^\/(?:(?:ru|es)\/)?pay\/(?:([^/]+)\/?)?$/)
-  return match ? decodeURIComponent(match[1] ?? '') : null
-}
-
 /** The language a path belongs to: its first segment when that is a known code. */
 export function localeOf(pathname: string): Locale {
   const first = pathname.split('/')[1]

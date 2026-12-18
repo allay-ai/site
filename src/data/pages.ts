@@ -8,15 +8,7 @@
 
 import wikiIndex from '../generated/wiki/index.json'
 import { copies } from '../i18n/index.ts'
-import {
-  galleryPath,
-  homePath,
-  type Locale,
-  localeOf,
-  locales,
-  payClaimOf,
-  payPath,
-} from '../i18n/locales.ts'
+import { galleryPath, homePath, type Locale, locales } from '../i18n/locales.ts'
 import { origin } from './site.ts'
 
 export { origin }
@@ -53,17 +45,6 @@ const galleryPages: PageMeta[] = locales.map((locale: Locale) => ({
   alternates: galleryAlternates,
 }))
 
-// The pay page answers every claim code from one prerendered page per language,
-// which the Worker serves for /pay/<code>/. A code is a key for 24 hours, so the
-// page stays out of search results and the sitemap.
-const payPages: PageMeta[] = locales.map((locale: Locale) => ({
-  path: payPath(locale),
-  title: copies[locale].pay.meta.title,
-  description: copies[locale].pay.meta.description,
-  lang: copies[locale].htmlLang,
-  noindex: true,
-}))
-
 const legalPages: PageMeta[] = [
   {
     path: '/privacy/',
@@ -93,13 +74,7 @@ const wikiPages: PageMeta[] = wikiIndex.books.flatMap((book) =>
   })),
 )
 
-export const pages: PageMeta[] = [
-  ...homePages,
-  ...galleryPages,
-  ...payPages,
-  ...legalPages,
-  ...wikiPages,
-]
+export const pages: PageMeta[] = [...homePages, ...galleryPages, ...legalPages, ...wikiPages]
 
 export const notFoundPage: PageMeta = {
   path: '/404/',
@@ -117,9 +92,6 @@ export function normalizePath(pathname: string): string {
 
 export function pageFor(pathname: string): PageMeta {
   const path = normalizePath(pathname)
-  if (payClaimOf(path) !== null) {
-    return payPages.find((page) => page.path === payPath(localeOf(path))) ?? notFoundPage
-  }
   return pages.find((page) => page.path === path) ?? notFoundPage
 }
 

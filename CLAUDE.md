@@ -18,12 +18,11 @@ The source of allay.chat: the front page of Allay (the AI helper for Minecraft s
 | `src/data/site.ts` | Every outside address, Allay's builds by platform (the Fabric and NeoForge mods once they ship), and the stores (Hangar, CurseForge; Modrinth once its review ends) |
 | `src/components/home/` | The front page's sections; the hero plays the plugin's own capture (`public/shots/<locale>/status.mp4`) with a pause button |
 | `src/components/gallery/` | `/gallery/` in each language (`GalleryPage`, the header's “Media”): every capture of `public/shots/<locale>/` on a strip that slides one at a time, the game's arrows and the keyboard turning it, thumbnails under it. The front page keeps the best: the recordings one under another, two stills, and a button to the rest |
-| `src/pages/` | The routes: `HomePage`, `GalleryPage`, `PayPage`, `WikiPage`, `PrivacyPage`, `TermsPage`, `NotFoundPage`, `ErrorPage` |
-| `src/pages/PayPage.tsx` | `/pay/<claim code>/` in each language, where `/allay link` sends an admin: everything comes from allay-ai/server's `GET /api/v2/pay/<code>` and its `checkout`, `release`, and `transfer` (the backend's `pay.controller.ts` and wiki “HTTP API”), on the same origin, so `connect-src 'self'` covers it. The prerendered `/pay/`, `/ru/pay/`, `/es/pay/` show only the loading state and stay out of the sitemap (`noindex`); after a card payment Polar sends the admin back with `?checkout=…`, and the page asks again every 3 seconds until the webhook makes the subscription active |
+| `src/pages/` | The routes: `HomePage`, `GalleryPage`, `WikiPage`, `PrivacyPage`, `TermsPage`, `NotFoundPage`, `ErrorPage` |
 | `src/wiki/content.ts` | The rendered wiki: the index, and each page's HTML as its own chunk |
 | `tools/content.mjs` | Fetches both wikis into `.content/`, renders them into `src/generated/`, takes the front page's compose files from the wikis, and asks GitHub for the newest releases |
 | `tools/prerender.mjs` | Writes `dist/<path>/index.html` for every page, `404.html`, `sitemap.xml`, and `wiki-version.json` |
-| `worker/index.ts` | Answers `/pay/<code>/` (and under `/ru/`, `/es/`) with that language's prerendered pay page, `noindex` and `no-referrer`, since the code is a key for 24 hours (`payPage`). Passes `/api/*`, `/admin`, `/admin/*` to `ORIGIN`, and serves `/download/allay-<platform>[-X.Y.Z].jar` from the GitHub release itself, since itzg's downloader refuses GitHub's redirect (itzg/mc-image-helper#913); tests in `worker/index.test.ts` |
+| `worker/index.ts` | Passes `/api/*`, `/admin`, `/admin/*`, `/panel`, and `/panel/*` to `ORIGIN` (the server control panel is allay-ai/server's, since 7.0), sends an older plugin's pay link `/pay/<code>/` (and under `/ru/`, `/es/`) to `/panel/enter#claim=<code>` with `no-store` and `no-referrer` (`payTarget`), and serves `/download/allay-<platform>[-X.Y.Z].jar` from the GitHub release itself, since itzg's downloader refuses GitHub's redirect (itzg/mc-image-helper#913); tests in `worker/index.test.ts` |
 | `public/_headers` | CSP, HSTS, and the other security headers of every static file |
 
 ## Rules that keep it working
@@ -48,7 +47,7 @@ The source of allay.chat: the front page of Allay (the AI helper for Minecraft s
 
 ## The Worker
 
-- `wrangler.jsonc`: the Worker `allay-site` on the route `allay.chat/*`; `run_worker_first` sends every path but the assets to the script. `isBackendPath` in `worker/index.ts` picks the backend's (`/api/*`, `/admin`, `/admin/*`); everything else is a page from `dist/`, to which the Worker adds Spain's legal notice for visitors from Spain.
+- `wrangler.jsonc`: the Worker `allay-site` on the route `allay.chat/*`; `run_worker_first` sends every path but the assets to the script. `isBackendPath` in `worker/index.ts` picks the backend's (`/api/*`, `/admin`, `/admin/*`, `/panel`, `/panel/*`); everything else is a page from `dist/`, to which the Worker adds Spain's legal notice for visitors from Spain.
 - `localeRedirect` sends a visit to `/` from outside the site (`Sec-Fetch-Site` and `Referer` tell) to `/ru/` or `/es/` by `cf-ipcountry` (`countryLocales`; Ukraine is left out on purpose), as a `302` that no cache keeps. A move inside the site never redirects, so the switcher's English still works. The privacy policy's “This website” says so.
 - `withRange` answers byte ranges of the videos with `206`: Safari asks for ranges and stops a looping video when it gets the whole file, and the static assets answer whole files.
 - Spain's legal notice (LSSI Art. 10: name, NIE, address, email) lives only in the Worker secret `LEGAL_NOTICE`, never in the repository or `dist/`. With it set, pages vary by `cf-ipcountry` and are `private, no-cache`; without it, nobody sees a notice.

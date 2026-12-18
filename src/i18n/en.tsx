@@ -32,6 +32,8 @@ export const en: Copy = {
       faq: 'FAQ',
       media: 'Media',
       wiki: 'Wiki',
+      panel: 'Server control panel',
+      panelShort: 'Panel',
     },
     menu: 'Menu',
     closeMenu: 'Close menu',
@@ -453,7 +455,7 @@ export const en: Copy = {
         title: 'Pick who pays',
         body: (
           <>
-            As an operator, or in your own world, run <code>/allay link</code> for a subscription,
+            As an operator, or in your own world, run <code>/allay panel</code> for a subscription,
             or put your own OpenRouter key into <code>provider.byok</code> and run{' '}
             <code>/allay reload</code>.
           </>
@@ -559,13 +561,13 @@ export const en: Copy = {
     steps: [
       'Install Allay: questions work at once, on the trial',
       <>
-        Run <code>/allay link</code> as an operator or in your own world, and open the link
+        Run <code>/allay panel</code> as an operator or in your own world
       </>,
       <>
-        Pay by card on allay.chat, or in Stars in <a href={links.bot}>@AllayChatBot</a>
+        Pay by card or in Telegram Stars in the <a href={links.panel}>server control panel</a>
       </>,
       <>
-        See the plan and its limit in <code>/allay status</code>
+        See the plan and its limit in <code>/allay panel</code>
       </>,
     ],
     cta: 'Install Allay',
@@ -579,156 +581,6 @@ export const en: Copy = {
       'The limit is money, not a number of questions: what your server’s questions really cost at the provider.',
       'By card, Polar sells the subscription as our reseller, VAT included, and you cancel it in Polar’s customer portal. Telegram is only for Stars.',
     ],
-  },
-  pay: {
-    meta: {
-      title: 'Pay for Allay – Allay',
-      description:
-        'Your server’s plan on allay.chat: its limit, its servers, and a subscription by card or in Telegram Stars.',
-    },
-    loading: 'Allay is looking up your server…',
-    kind: { server: 'Server license', solo: 'Solo license, for one player' },
-    unnamed: 'A server without a name',
-    state: {
-      fresh: 'No subscription yet. The first question in the game starts a free trial.',
-      trialActive: 'The free trial is on. Subscribe to keep Allay answering after it ends.',
-      trialEnded: 'The free trial is over. Subscribe, and Allay answers again at once.',
-      trialBusy:
-        'Lots of people are trying Allay right now, and the free questions have run out. Come back in {hours} h, or subscribe.',
-      trialBusyLater:
-        'Lots of people are trying Allay right now, and the free questions have run out. Subscribe to start at once.',
-      renews: 'Subscription active. It renews on {date}.',
-      renewsStars: 'Subscription active. It renews in Telegram Stars on {date}.',
-      active: 'Subscription active until {date}.',
-      cancelled: 'Subscription active until {date}. Its renewal is cancelled.',
-      granted: 'Allay answers until {date}, no subscription needed.',
-      ended: 'The subscription ended on {date}.',
-      blocked:
-        'This server is blocked on allay.chat. Write to support if you think it’s a mistake.',
-    },
-    limit: {
-      label: 'Limit used',
-      used: '{percent}%',
-      resets: 'Fills up again on {date}',
-      trialEnds: 'The trial ends on {date}',
-      tier: 'Questions run on {tier}',
-    },
-    network: {
-      title: '{count} servers on this license',
-      note: 'One subscription covers the whole network: its servers share one limit.',
-      software: 'Unknown software',
-      lastSeen: 'Last question {date}',
-    },
-    plans: {
-      title: 'Subscribe',
-      lead: 'Pay by card through Polar, the shop that sells Allay. Cancel any time in Polar’s portal.',
-      names: { week: 'Week', month: 'Month', year: 'Year' },
-      tiers: {
-        basic: 'Basic, quick answers for everyday play',
-        advanced: 'Advanced, deeper thinking for hard questions',
-      },
-      tierNames: { basic: 'Basic', advanced: 'Advanced' },
-      offers: 'Just for this server',
-      offerName: 'Personal offer',
-      was: 'instead of {price}',
-      period: '{days} days',
-      renewsMonth: 'Renews every month until you cancel',
-      renewsYear: 'Renews every year until you cancel',
-      saving: 'The price of {months} months: {saving} less than a year of months',
-      payCard: 'Pay {price}',
-      starsOnly: 'In Telegram Stars only',
-      starsLine: 'In Telegram Stars: {list}.',
-      payStars: 'Pay with Stars',
-      none: 'Nothing is for sale to this license now.',
-    },
-    promo: {
-      summary: 'I have a promo code',
-      label: 'Promo code',
-      apply: 'Apply',
-      remove: 'Remove',
-      applied:
-        'Code {code} applied: the new prices are on the plans it lowers. The bot gets it too when you pay with Stars.',
-      gift: 'This code gives {days} days on {tier} for free.',
-      redeem: 'Get it',
-      redeemed: 'Done: the days are on this server.',
-      problems: {
-        unknown: 'No such code, or it no longer works.',
-        not_started: 'This code doesn’t work yet.',
-        expired: 'This code has expired.',
-        used_up: 'This code has been used up.',
-        used: 'This server has used this code already.',
-      },
-      tooMany: 'Too many codes tried. Try again in {minutes} min.',
-      failed: 'allay.chat didn’t answer. Try again in a minute.',
-    },
-    checkout: {
-      opening: 'Opening Polar…',
-      unavailable: 'This plan can’t be paid by card right now. Reload the page.',
-      tooMany: 'Too many tries. Wait a few minutes, then try again.',
-      failed: 'Polar didn’t answer. Try again in a minute.',
-    },
-    waiting: {
-      title: 'Payment received',
-      body: 'Polar is confirming it. This page updates by itself.',
-      slow: 'It takes longer than usual. Keep this page open, or check /allay status in the game in a few minutes.',
-    },
-    done: {
-      title: 'Subscription active',
-      steps: [
-        'Allay answers again right away, no restart needed.',
-        <>
-          <code>/allay status</code> shows the plan and the limit.
-        </>,
-        'Polar emails the receipt. Keep it: its order number moves the subscription if you ever lose license.key.',
-      ],
-      back: 'Back to the server',
-    },
-    manage: {
-      title: 'Your subscription',
-      portal: 'Open Polar’s portal',
-      portalNote:
-        'Cancel or change the card there. Polar signs you in with a code sent to the payer’s email.',
-      bot: 'Open @AllayChatBot',
-      botNote: 'This subscription renews in Telegram Stars. Stop it in the bot.',
-    },
-    solo: {
-      title: 'The player',
-      bound: 'A Solo license answers one player, the first who asked.',
-      free: 'The license waits for its player: the first one who asks keeps it.',
-      release: 'Hand it to another player',
-      released: 'Done. The next player who asks gets the license.',
-      wait: 'You can hand it on again on {date}.',
-      failed: 'That didn’t work. Try again in a minute.',
-    },
-    transfer: {
-      summary: 'I already have a subscription',
-      lead: 'Lost license.key, or set the server up again? Move your card subscription here with the email and the order number from Polar’s receipt. The old key stops working.',
-      email: 'Email',
-      order: 'Order number',
-      orderHelp: 'As Polar’s receipt shows it.',
-      submit: 'Move the subscription',
-      notFound:
-        'No card subscription matches this email and order number. Check both in Polar’s receipt.',
-      tooMany: 'Too many tries. Try again in {minutes} min.',
-      failed: 'Polar didn’t answer. Try again in a minute.',
-      done: 'The subscription moved to this server. The old key no longer works.',
-    },
-    invalid: {
-      title: 'This link has expired',
-      copy: 'Copy /allay link',
-      body: (
-        <>
-          A pay link works for 24 hours, and a new one replaces it. Run <code>/allay link</code> in
-          the game for a fresh one.
-        </>
-      ),
-      front: 'Front page',
-    },
-    failed: {
-      title: 'allay.chat didn’t answer',
-      body: 'It may be restarting. Try again in a minute.',
-      retry: 'Try again',
-    },
   },
   faq: {
     title: 'Questions server owners ask',
@@ -796,6 +648,17 @@ export const en: Copy = {
             See{' '}
             <Link to="/wiki/plugin/paying-for-the-model/#limits-per-player">limits per player</Link>
             .
+          </>
+        ),
+      },
+      {
+        question: 'Is there a web panel for my server?',
+        answer: (
+          <>
+            Yes, on allay.chat: the <a href={links.panel}>server control panel</a> shows your plan,
+            its limit, your players and servers, and takes payments. Run <code>/allay panel</code>{' '}
+            as an operator and open the link: it works once, for 10 minutes, and keeps you signed in
+            for up to 7 days. It never shows what players asked or what Allay answered.
           </>
         ),
       },

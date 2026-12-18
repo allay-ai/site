@@ -118,17 +118,3 @@ export function ExternalIcon({ className }: IconProps) {
     </Icon>
   )
 }
-
-export function StarIcon({ className }: IconProps) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="m12 2.6 2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7Z" />
-    </svg>
-  )
-}

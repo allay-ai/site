@@ -90,6 +90,30 @@
   text-underline-offset: 6px;
 }
 
+// The server control panel as the game's button: a way out of the site, not a
+// section of it. On a phone it heads the folded menu with its whole name. From a
+// tablet it sits by the buttons on the bar, short, with the whole name for screen
+// readers and on hover: the whole name doesn't fit beside the links.
+.panel {
+  .mc-button();
+  margin-top: @space-2;
+  align-self: flex-start;
+  white-space: nowrap;
+
+  @media @screen-md {
+    display: none;
+  }
+}
+
+.panelShort {
+  display: none;
+
+  @media @screen-md {
+    .mc-button();
+    white-space: nowrap;
+  }
+}
+
 // The languages as the game's buttons side by side; the page's own is the chosen one.
 .languages {
   display: inline-flex;

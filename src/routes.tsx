@@ -4,7 +4,6 @@ import { ErrorPage } from './pages/ErrorPage.tsx'
 import { GalleryPage } from './pages/GalleryPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
-import { PayPage } from './pages/PayPage.tsx'
 import { PrivacyPage } from './pages/PrivacyPage.tsx'
 import { TermsPage } from './pages/TermsPage.tsx'
 import { WikiPage } from './pages/WikiPage.tsx'
@@ -28,9 +27,6 @@ const pageRoutes: RouteObject[] = [
   { path: '/gallery', element: <GalleryPage locale="en" /> },
   { path: '/ru/gallery', element: <GalleryPage locale="ru" /> },
   { path: '/es/gallery', element: <GalleryPage locale="es" /> },
-  { path: '/pay/:claim?', element: <PayPage locale="en" /> },
-  { path: '/ru/pay/:claim?', element: <PayPage locale="ru" /> },
-  { path: '/es/pay/:claim?', element: <PayPage locale="es" /> },
   { path: '/privacy', element: <PrivacyPage /> },
   { path: '/terms', element: <TermsPage /> },
   { id: wikiRouteId, path: '/wiki/*', loader: wikiLoader, element: <WikiPage /> },

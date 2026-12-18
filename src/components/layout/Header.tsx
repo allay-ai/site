@@ -2,15 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { links } from '../../data/site.ts'
 import { copies } from '../../i18n/index.ts'
-import {
-  galleryPath,
-  homePath,
-  type Locale,
-  localeNames,
-  locales,
-  payClaimOf,
-  payPath,
-} from '../../i18n/locales.ts'
+import { galleryPath, homePath, type Locale, localeNames, locales } from '../../i18n/locales.ts'
 import { CloseIcon, GitHubIcon, MenuIcon } from '../shared/icons.tsx'
 import { Logo } from '../shared/Logo.tsx'
 import styles from './Header.module.less'
@@ -18,7 +10,7 @@ import { ThemeToggle } from './ThemeToggle.tsx'
 
 export function Header({ locale }: { locale: Locale }) {
   const { ui } = copies[locale]
-  const { pathname, hash, search } = useLocation()
+  const { pathname, hash } = useLocation()
   const [open, setOpen] = useState(false)
   const home = homePath(locale)
 
@@ -35,17 +27,7 @@ export function Header({ locale }: { locale: Locale }) {
   const inWiki = pathname.startsWith('/wiki')
   const gallery = galleryPath(locale)
   const inGallery = pathname === gallery
-  // A pay page keeps its code (and a payment's ?checkout) in every language.
-  // The prerendered page knows no code, so the links take it only once hydrated.
-  const payClaim = payClaimOf(pathname)
-  const [payQuery, setPayQuery] = useState<{ claim: string; search: string } | null>(null)
-  useEffect(() => {
-    setPayQuery(payClaim ? { claim: payClaim, search } : null)
-  }, [payClaim, search])
-  const localePath = (code: Locale) => {
-    if (payClaim !== null) return `${payPath(code, payQuery?.claim)}${payQuery?.search ?? ''}`
-    return inGallery ? galleryPath(code) : homePath(code)
-  }
+  const localePath = (code: Locale) => (inGallery ? galleryPath(code) : homePath(code))
 
   return (
     <header className={styles.header}>
@@ -79,6 +61,10 @@ export function Header({ locale }: { locale: Locale }) {
           >
             {ui.nav.wiki}
           </Link>
+          {/* The backend's page, not a route of this site: a plain link leaves the router. */}
+          <a href={links.panel} className={styles.panel}>
+            {ui.nav.panel}
+          </a>
           <div className={styles.languages}>
             {locales.map((code) => (
               <Link
@@ -88,9 +74,7 @@ export function Header({ locale }: { locale: Locale }) {
                 hrefLang={code}
                 className={`${styles.language} ${code === locale ? styles.languageActive : ''}`}
                 aria-current={
-                  code === locale && (pathname === home || inGallery || payClaim !== null)
-                    ? 'page'
-                    : undefined
+                  code === locale && (pathname === home || inGallery) ? 'page' : undefined
                 }
                 title={localeNames[code]}
                 // Remembered for the next visit, as the theme is: public/theme.js reads it before paint.
@@ -110,6 +94,14 @@ export function Header({ locale }: { locale: Locale }) {
         </nav>
 
         <div className={styles.actions}>
+          <a
+            href={links.panel}
+            className={styles.panelShort}
+            aria-label={ui.nav.panel}
+            title={ui.nav.panel}
+          >
+            {ui.nav.panelShort}
+          </a>
           <ThemeToggle labels={ui.theme} />
           <a className={styles.github} href={links.organization} aria-label={ui.github}>
             <GitHubIcon className={styles.githubIcon} />

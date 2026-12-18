@@ -20,6 +20,8 @@ export const links = {
   authorTelegram: 'https://t.me/mairwunnx',
   supportEmail: 'mailto:support@allay.chat',
   issues: 'https://github.com/allay-ai/site/issues',
+  /** The server control panel on allay.chat's backend: the Worker passes /panel/ to it. */
+  panel: '/panel/',
 } as const
 
 export type Platform = 'spigot' | 'fabric' | 'neoforge'
