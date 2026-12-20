@@ -1,6 +1,6 @@
 // The hosted backend's prices and limits. They mirror the defaults of
 // PLAN_*_STARS, PLAN_*_EUR, PLAN_*_BUDGET, PLAN_*_TOTAL, TRIAL_*, and BYOK_* in
-// allay-ai/server (src/features/settings/settings.definitions.ts and the wiki's
+// allay-ai/server (src/shared/infra/settings/settings.definitions.ts and the wiki's
 // “Who pays for the model”). When the backend's numbers change, change these with them.
 
 /** A plan's period, which names it within its tier. */
