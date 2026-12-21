@@ -250,22 +250,24 @@ export function localeRedirect(request: Request): Response | null {
 /**
  * Answers a byte range of a video. Safari asks for ranges and stops a looping
  * video at its end when it gets the whole file back instead; the static assets
- * answer the whole file, so the Worker cuts the range out itself. The videos
- * are under a megabyte.
+ * answer the whole file, so the Worker cuts the range out itself. It reads the
+ * video whole, only ever one of the site's own (the largest is about 9 MB). Only
+ * GET has ranges (RFC 9110, 14.2): a HEAD gets the plain answer, whose length the
+ * static assets don't send.
  */
 export async function withRange(response: Response, request: Request): Promise<Response> {
   const type = response.headers.get('content-type') ?? ''
   if (response.status !== 200 || !type.startsWith('video/')) return response
   const headers = new Headers(response.headers)
   headers.set('accept-ranges', 'bytes')
-  const range = request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/)
+  const range =
+    request.method === 'GET' ? request.headers.get('range')?.match(/^bytes=(\d*)-(\d*)$/) : null
   if (!range || (range[1] === '' && range[2] === '')) {
     return new Response(response.body, { status: 200, headers })
   }
-  // A HEAD answer carries no body, only the whole file's length.
-  const body = request.method === 'HEAD' ? null : await response.arrayBuffer()
-  const size = body ? body.byteLength : Number(response.headers.get('content-length'))
-  if (!Number.isFinite(size) || size <= 0) return new Response(null, { status: 200, headers })
+  const body = await response.arrayBuffer()
+  const size = body.byteLength
+  if (size === 0) return new Response(null, { status: 200, headers })
   let start: number
   let end: number
   if (range[1] === '') {
@@ -283,8 +285,7 @@ export async function withRange(response: Response, request: Request): Promise<R
   }
   headers.set('content-range', `bytes ${start}-${end}/${size}`)
   headers.set('content-length', String(end - start + 1))
-  const part = body ? body.slice(start, end + 1) : null
-  return new Response(part, { status: 206, headers })
+  return new Response(body.slice(start, end + 1), { status: 206, headers })
 }
 
 // Old pay links: plugins before 7.0 hand an operator allay.chat/pay/<claim code>/

@@ -412,17 +412,35 @@ describe('withRange', () => {
     assert.deepEqual([...new Uint8Array(await suffix.arrayBuffer())], [7, 8, 9])
   })
 
-  it('answers a HEAD range from the length alone', async () => {
-    const head = new Response(null, {
-      headers: { 'content-type': 'video/mp4', 'content-length': '10' },
-    })
+  it('ignores a range on HEAD, which only GET has', async () => {
+    const head = new Response(null, { headers: { 'content-type': 'video/mp4' } })
     const request = new Request('https://allay.chat/shots/en/status.mp4', {
       method: 'HEAD',
       headers: { range: 'bytes=0-4' },
     })
     const response = await withRange(head, request)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('accept-ranges'), 'bytes')
+    assert.equal(response.headers.get('content-range'), null)
+  })
+
+  it('refuses a backwards or empty range with 416 and answers several as the whole file', async () => {
+    for (const range of ['bytes=5-2', 'bytes=-0', 'bytes=99999999999999999999-']) {
+      const response = await withRange(video(), asking(range))
+      assert.equal(response.status, 416, range)
+      assert.equal(response.headers.get('content-range'), 'bytes */10', range)
+    }
+    for (const range of ['bytes=0-1,4-5', 'items=0-1', 'bytes=a-b']) {
+      const response = await withRange(video(), asking(range))
+      assert.equal(response.status, 200, range)
+      assert.equal((await response.arrayBuffer()).byteLength, 10, range)
+    }
+  })
+
+  it('clamps a range past the end to the last byte', async () => {
+    const response = await withRange(video(), asking('bytes=8-100'))
     assert.equal(response.status, 206)
-    assert.equal(response.headers.get('content-range'), 'bytes 0-4/10')
+    assert.equal(response.headers.get('content-range'), 'bytes 8-9/10')
   })
 
   it('refuses a range past the end with 416', async () => {
