@@ -82,6 +82,11 @@ export function originRequest(request: Request, origin: string): Request {
   // used, which is allay.chat, not the origin's own host name.
   headers.set('x-forwarded-host', incoming.host)
   headers.set('x-forwarded-proto', incoming.protocol.replace(':', ''))
+  // allay.chat serves the backend at its root. A prefix (X-Forwarded-Prefix, which
+  // the panels put into their <base> and cookie path) or a Forwarded header from
+  // the client would only describe a proxy that isn't there.
+  headers.delete('x-forwarded-prefix')
+  headers.delete('forwarded')
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD'
   const init: RequestInit & { duplex?: 'half' } = {
