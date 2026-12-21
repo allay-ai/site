@@ -159,6 +159,11 @@ const sections: LegalSection[] = [
           Spanish, opens the page in that language. It uses the country for that one answer and
           keeps nothing; the language switcher takes you back to English.
         </p>
+        <p>
+          For visitors from Spain, the same code adds the line Spanish law asks of a website at the
+          bottom of every page: who runs it and how to reach us. It tells Spain apart by the same
+          country, uses it for that one page, and keeps nothing.
+        </p>
       </>
     ),
   },
