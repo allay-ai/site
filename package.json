@@ -16,9 +16,9 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
-    "worker:dev": "npx --yes wrangler@4.151.3 dev",
-    "deploy": "npx --yes wrangler@4.151.3 deploy",
-    "og": "npx --yes playwright@1.64.1 screenshot --channel chrome --viewport-size \"1200, 630\" tools/og.html public/og-image.png",
+    "worker:dev": "npx --yes wrangler@4.176.0 dev",
+    "deploy": "npx --yes wrangler@4.176.0 deploy",
+    "og": "npx --yes playwright@1.66.1 screenshot --channel chrome --viewport-size \"1200, 630\" tools/og.html public/og-image.png",
     "icons": "magick public/icon-512.png -resize 64x64 -strip public/favicon.png && magick public/icon-512.png -resize 180x180 -strip public/apple-touch-icon.png && magick public/icon-512.png -resize 160x160 -strip public/logo.png"
   },
   "dependencies": {
