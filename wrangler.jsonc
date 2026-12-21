@@ -41,13 +41,15 @@
   // A route, not a custom domain: allay.chat keeps its DNS record. The zone also
   // has routes without a Worker for allay.chat/api/*, allay.chat/admin*, and allay.chat/panel*
   // (MairwunNx/infrastructure, cloudflare.toml), so the backend's paths go
-  // straight to the tunnel with the visitor's own address and never reach this
-  // Worker. The proxy in worker/ only matters if those routes are ever removed.
+  // straight to the tunnel with the visitor's own address. Only /api itself, which
+  // allay.chat/api/* doesn't match, reaches this Worker's proxy in production;
+  // under wrangler dev every backend path does.
   "routes": [{ "pattern": "allay.chat/*", "zone_name": "allay.chat" }],
   "workers_dev": false,
   "vars": {
     // The backend: a hostname of the zone that leads to the Cloudflare Tunnel.
-    // No Worker route may cover it, or requests would loop back here.
+    // No Worker route may cover it, or requests would loop back here. Today the
+    // name falls to the zone's wildcard record and answers 525 (TASK-17).
     "ORIGIN": "https://origin.allay.chat"
   }
   // Secret, set with `npx wrangler secret put LEGAL_NOTICE`: the one line of

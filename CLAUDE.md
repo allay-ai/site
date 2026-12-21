@@ -54,7 +54,7 @@ Claude Code loads a rules file by itself when you open a file its `paths` name. 
 ## Checking a change
 
 1. `pnpm lint`, `pnpm test`, and `pnpm build`. Read the build's wiki warnings.
-2. `npx --yes wrangler@4.176.0 dev --port 8799` serves `dist/` with `public/_headers` and the Worker. With a backend of your own, add `--var ORIGIN:http://127.0.0.1:3000`; `curl -N -X POST localhost:8799/api/v2/chat …` should print events as they come.
+2. `npx --yes wrangler@4.176.0 dev --port 8799` serves `dist/` with `public/_headers` and the Worker. With a backend of your own, add `--var ORIGIN:http://127.0.0.1:3000`; `curl -N -X POST localhost:8799/api/v2/chat …` should print events as they come. The Worker sends `X-Forwarded-Host: allay.chat` there (the route's host), so give the backend `PUBLIC_URL=http://localhost:8799` for the panels' Origin check. Production sends `/api/*`, `/admin*`, and `/panel*` past the Worker (`.claude/rules/worker.md`).
 3. In a headless browser (Playwright with `channel: "chrome"`), open every page of `dist/sitemap.xml` and a missing one, at 1280 px and 360 px, light and dark: no console errors (a CSP violation is one), and `document.documentElement.scrollWidth` never above `clientWidth`.
 
 ## Deploying
@@ -62,6 +62,7 @@ Claude Code loads a rules file by itself when you open a file its `paths` name. 
 - The “build” workflow deploys on every push to `main` and when a wiki moved, with the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Cloudflare builds nothing; what ships is what CI built.
 - By hand: `pnpm build && pnpm run deploy` (`pnpm deploy` alone is pnpm's own command).
 - Keep the Worker's name `allay-site`; another name deploys a second Worker nobody routes to.
+- To roll back: `npx --yes wrangler@4.176.0 deployments list`, then `npx --yes wrangler@4.176.0 rollback <version-id> --message "…"`. The switch is instant; the next push to `main` deploys again.
 
 ## Versions
 

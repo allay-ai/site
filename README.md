@@ -49,7 +49,9 @@ The “build” workflow checks the wikis every hour and deploys when one moved.
 
 A push to `main` builds, checks, and deploys with `wrangler deploy`. The workflow needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. By hand: `pnpm build && pnpm run deploy`.
 
-The Worker `allay-site` answers on the route `allay.chat/*` and sends the backend’s paths to `ORIGIN` in `wrangler.jsonc`, `https://origin.allay.chat` by default: a hostname that reaches the backend through a Cloudflare Tunnel.
+The Worker `allay-site` answers on the route `allay.chat/*`. The zone sends `/api/*`, `/admin*`, and `/panel*` straight to the backend, past the Worker (MairwunNx/infrastructure, `cloudflare.toml`). What still reaches the Worker on a backend path goes to `ORIGIN` in `wrangler.jsonc`: in production only `/api` itself, under `wrangler dev` all of them.
+
+To roll back, list the Worker’s versions with `npx --yes wrangler@4.176.0 deployments list` and put an older one live with `npx --yes wrangler@4.176.0 rollback <version-id> --message "…"`. Cloudflare switches versions at once, without downtime. The next push to `main` deploys again.
 
 ## License
 
