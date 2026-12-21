@@ -332,9 +332,9 @@ const sections: LegalSection[] = [
           your email, the plan, the amount, the date, whether it renews, and any refund or
           chargeback, and we keep those with your license. We use your email to find your
           subscription when you lose your license and move it to a new one (you type the email and
-          the order number from Polar’s receipt on allay.chat), and to tell you about the service
-          when these terms or a breach require it. We never send you advertising. The email goes
-          when the license is deleted.
+          the order’s ID from Polar’s customer portal on allay.chat), and to tell you about the
+          service when these terms or a breach require it. We never send you advertising. The email
+          goes when the license is deleted.
         </p>
         <p>
           We need this to provide the subscription (Art. 6(1)(b) GDPR) and keep payment records as
@@ -652,7 +652,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
-      updated="Last updated: 18 December 2026"
+      updated="Last updated: 21 December 2026"
       intro={
         <p>
           Allay keeps only what it needs to answer and to keep working, encrypts what players say,
