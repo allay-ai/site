@@ -108,7 +108,8 @@ export function originRequest(request: Request, origin: string): Request {
 export function clientResponse(response: Response, origin: string, publicOrigin: string): Response {
   const headers = stripHopByHop(new Headers(response.headers))
   const location = headers.get('location')
-  if (location?.startsWith(origin)) {
+  // Only the origin itself, not a host that merely starts like it (origin.allay.chat.example).
+  if (location?.startsWith(origin) && /^(?:[/?#]|$)/.test(location.slice(origin.length))) {
     headers.set('location', `${publicOrigin}${location.slice(origin.length)}`)
   }
   // Any proxy on the way must pass events on at once, not collect them.
