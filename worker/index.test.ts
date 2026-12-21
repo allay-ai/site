@@ -8,6 +8,7 @@ import worker, {
   type Env,
   isBackendPath,
   localeRedirect,
+  normalizedPath,
   originRequest,
   payTarget,
   releaseAsset,
@@ -522,5 +523,151 @@ describe('fetch of the server control panel', () => {
       ['/panel/', '/panel/enter', '/panel/assets/index-1a2b3c.js'],
     )
     assert.deepEqual(e.assetPaths, [])
+  })
+})
+
+describe('normalizedPath', () => {
+  it('reads a path as Cloudflare’s URL normalization leaves it', () => {
+    assert.equal(normalizedPath('//api/health'), '/api/health')
+    assert.equal(normalizedPath('/api//v2///chat'), '/api/v2/chat')
+    assert.equal(normalizedPath('/%61pi/health'), '/api/health')
+    assert.equal(normalizedPath('/%70anel/'), '/panel/')
+    assert.equal(normalizedPath('\\admin\\'), '/admin/')
+    assert.equal(normalizedPath('/wiki/%2fx%3f'), '/wiki/%2Fx%3F')
+    assert.equal(normalizedPath('/ru/'), '/ru/')
+  })
+})
+
+describe('fetch, path by path', () => {
+  const backend = [
+    '/api',
+    '/api/health',
+    '//api/health',
+    '/%61pi/health',
+    '/admin',
+    '/panel/',
+    '/admin//x',
+  ]
+  const pages = [
+    '/apis',
+    '/apis/',
+    '/API/health',
+    '/administration',
+    '/panels/',
+    '/ru/panel/',
+    '/ru/admin/',
+    '/wiki/api/',
+    '/es/',
+  ]
+
+  it('passes the backend’s paths to the origin, normalized as in production', async () => {
+    const seen = stubOrigin(() => new Response('origin'))
+    const e = env()
+    for (const path of backend) {
+      const response = await worker.fetch(new Request(`https://allay.chat${path}`), e)
+      assert.equal(await response.text(), 'origin', path)
+    }
+    assert.deepEqual(
+      seen.map((request) => new URL(request.url).pathname),
+      ['/api', '/api/health', '/api/health', '/api/health', '/admin', '/panel/', '/admin/x'],
+    )
+    assert.deepEqual(e.assetPaths, [])
+  })
+
+  it('serves every other path from the assets', async () => {
+    const seen = stubOrigin(() => new Response('origin'))
+    const e = env()
+    for (const path of pages) {
+      const response = await worker.fetch(new Request(`https://allay.chat${path}`), e)
+      assert.equal(await response.text(), 'asset', path)
+    }
+    assert.deepEqual(e.assetPaths, pages)
+    assert.equal(seen.length, 0)
+  })
+
+  it('sends a jar, then a pay link, before the backend and the pages', async () => {
+    stubOrigin(() => new Response('jar'))
+    const e = env()
+    const jar = await worker.fetch(new Request('https://allay.chat//download/allay-spigot.jar'), e)
+    assert.equal(jar.headers.get('content-type'), 'application/java-archive')
+    const pay = await worker.fetch(new Request('https://allay.chat/%70ay/AbC/'), e)
+    assert.equal(pay.headers.get('location'), '/panel/enter#claim=AbC')
+    assert.deepEqual(e.assetPaths, [])
+  })
+
+  it('passes a JSON 52x of the backend’s own untouched', async () => {
+    stubOrigin(() => Response.json({ error: { code: 'X', message: 'y' } }, { status: 522 }))
+    const response = await worker.fetch(new Request('https://allay.chat/api/health'), env())
+    assert.equal(response.status, 522)
+    assert.deepEqual(await response.json(), { error: { code: 'X', message: 'y' } })
+  })
+})
+
+describe('the proxy’s headers', () => {
+  it('drops a prefix or a Forwarded header the client made up, and overwrites the forwarded host', () => {
+    const out = originRequest(
+      new Request('https://allay.chat/admin/', {
+        headers: {
+          'x-forwarded-prefix': '/evil',
+          forwarded: 'for=1.2.3.4;host=evil.example',
+          'x-forwarded-host': 'evil.example',
+          'x-forwarded-proto': 'http',
+        },
+      }),
+      origin,
+    )
+    assert.equal(out.headers.get('x-forwarded-prefix'), null)
+    assert.equal(out.headers.get('forwarded'), null)
+    assert.equal(out.headers.get('x-forwarded-host'), 'allay.chat')
+    assert.equal(out.headers.get('x-forwarded-proto'), 'https')
+    assert.equal(out.headers.get('host'), null)
+  })
+
+  it('passes HEAD and GET without a body', () => {
+    const out = originRequest(
+      new Request('https://allay.chat/api/health', { method: 'HEAD' }),
+      origin,
+    )
+    assert.equal(out.method, 'HEAD')
+    assert.equal(out.body, null)
+  })
+
+  it('rewrites only a Location on the origin itself', () => {
+    const at = (location: string) =>
+      clientResponse(
+        new Response(null, { status: 302, headers: { location } }),
+        origin,
+        'https://allay.chat',
+      ).headers.get('location')
+    assert.equal(at(origin), 'https://allay.chat')
+    assert.equal(at(`${origin}?x=1`), 'https://allay.chat?x=1')
+    assert.equal(at('/panel/'), '/panel/')
+    assert.equal(at(`${origin}.example/x`), `${origin}.example/x`)
+    assert.equal(at('https://polar.sh/checkout'), 'https://polar.sh/checkout')
+  })
+
+  it('keeps every cookie and the status, and drops hop-by-hop headers of the answer', () => {
+    const headers = new Headers({
+      connection: 'close, x-hop',
+      'x-hop': '1',
+      'keep-alive': 'timeout=5',
+    })
+    headers.append(
+      'set-cookie',
+      'allay_panel=a; Path=/api/panel; HttpOnly; Secure; SameSite=Strict',
+    )
+    headers.append('set-cookie', 'allay_admin=b; Path=/; HttpOnly; SameSite=Strict')
+    const response = clientResponse(
+      new Response('{}', { status: 201, headers }),
+      origin,
+      'https://allay.chat',
+    )
+    assert.equal(response.status, 201)
+    assert.deepEqual(response.headers.getSetCookie(), [
+      'allay_panel=a; Path=/api/panel; HttpOnly; Secure; SameSite=Strict',
+      'allay_admin=b; Path=/; HttpOnly; SameSite=Strict',
+    ])
+    assert.equal(response.headers.get('x-hop'), null)
+    assert.equal(response.headers.get('keep-alive'), null)
   })
 })

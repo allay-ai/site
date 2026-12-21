@@ -24,7 +24,25 @@ export interface Env {
   LEGAL_NOTICE?: string
 }
 
-/** Paths that belong to the backend; wrangler.jsonc's run_worker_first lists the same. */
+/**
+ * The path as Cloudflare's URL normalization leaves it before the zone's routes and
+ * this Worker see it (allay.chat's zone normalizes incoming URLs): backslashes as
+ * slashes, runs of slashes as one, and percent-encoded letters, digits, and - . _ ~
+ * decoded. In production the Worker always gets such a path. wrangler dev doesn't
+ * normalize, so without this //api/health or /%61pi/health would be a page there
+ * and the backend in production.
+ */
+export function normalizedPath(pathname: string): string {
+  return pathname
+    .replace(/\\/g, '/')
+    .replace(/\/{2,}/g, '/')
+    .replace(/%([0-9a-f]{2})/gi, (encoded, hex: string) => {
+      const char = String.fromCharCode(Number.parseInt(hex, 16))
+      return /[A-Za-z0-9\-._~]/.test(char) ? char : encoded.toUpperCase()
+    })
+}
+
+/** Paths that belong to the backend; the zone's routes without a Worker name the same. */
 export function isBackendPath(pathname: string): boolean {
   return (
     pathname === '/api' ||
@@ -374,8 +392,14 @@ export async function download(request: Request, asset: string): Promise<Respons
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url)
+  async fetch(incoming: Request, env: Env): Promise<Response> {
+    const url = new URL(incoming.url)
+    const path = normalizedPath(url.pathname)
+    let request = incoming
+    if (path !== url.pathname) {
+      url.pathname = path
+      request = new Request(url, incoming)
+    }
     const asset = releaseAsset(url.pathname)
     if (asset) return download(request, asset)
     if (!isBackendPath(url.pathname)) {
