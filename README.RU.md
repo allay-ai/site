@@ -49,7 +49,7 @@ Workflow «build» раз в час проверяет вики и развор�
 
 Пуш в `main` собирает, проверяет и разворачивает сайт через `wrangler deploy`. Workflow нужны секреты `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`. Вручную: `pnpm build && pnpm run deploy`.
 
-Worker `allay-site` отвечает на маршруте `allay.chat/*`. Зона отправляет `/api/*`, `/admin*` и `/panel*` прямо бэкенду, мимо Worker (MairwunNx/infrastructure, `cloudflare.toml`). Что всё же доходит до Worker по пути бэкенда, он передаёт на `ORIGIN` из `wrangler.jsonc`: в проде только сам `/api`, под `wrangler dev` — все такие пути.
+Worker `allay-site` отвечает на маршруте `allay.chat/*`. Зона отправляет `/api/*`, `/admin`, `/panel` и их подпути прямо бэкенду, мимо Worker (MairwunNx/infrastructure, `cloudflare.toml`). Что всё же доходит до Worker по пути бэкенда, он передаёт на `ORIGIN` из `wrangler.jsonc`: в проде только сам `/api`, под `wrangler dev` — все такие пути.
 
 Чтобы откатиться, посмотрите версии Worker командой `npx --yes wrangler@4.176.0 deployments list` и включите прежнюю: `npx --yes wrangler@4.176.0 rollback <id-версии> --message "…"`. Cloudflare переключает версии сразу, без простоя. Следующий пуш в `main` развернёт сайт снова.
 
