@@ -6,7 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
   # Another repository's workflow can ask for a rebuild, such as one that runs
-  # on its wiki's `gollum` event (see CLAUDE.md, “The wiki”).
+  # on its wiki's `gollum` event (see .claude/rules/wiki.md).
   repository_dispatch:
     types: [wiki-changed]
   # Pushes to a wiki start no workflow here, so the wiki is checked every hour.

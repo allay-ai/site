@@ -17,7 +17,6 @@ This file holds what every change needs. The rest lives where it's used:
 | `.claude/rules/worker.md` | The Worker: routes, redirects, ranges, Spain's legal notice, headers, its own errors |
 | `.claude/rules/wiki.md` | How the two wikis render on the site, their URLs, and refreshing them |
 | `.claude/rules/minecraft-widgets.md` | The game's buttons, tabs, windows, and slots drawn from its textures |
-| `/update-deps` | Moving dependencies, from “Versions” below |
 | The wikis of allay-ai/server and allay-ai/minecraft | Every fact the site states about Allay, and what the legal pages follow |
 
 Claude Code loads a rules file by itself when you open a file its `paths` name. Another agent reads it before working in that area.
@@ -28,7 +27,7 @@ Claude Code loads a rules file by itself when you open a file its `paths` name. 
 |---|---|
 | `src/i18n/` | Every text of the front page and the header and footer: `en.tsx`, `ru.tsx`, `es.tsx`, the `Copy` type that keeps them complete, and `locales.ts` |
 | `src/data/pages.ts` | Every route's head: title, description, canonical, hreflang, and the sitemap's list |
-| `src/data/plans.ts` | Prices, budgets, BYOK limits, and retention: copies of the backend's defaults. Solo plans wait there unshown while `soloOnSale` is false, as the backend's `SOLO_PLANS` |
+| `src/data/plans.ts` | Prices, budgets, BYOK limits, and retention: copies of the backend's defaults. `soloOnSale` shows or hides the Solo plans, following the backend's `SOLO_PLANS` |
 | `src/data/site.ts` | Every outside address, Allay's builds by platform (the Fabric and NeoForge mods once they ship), and the stores (Hangar, CurseForge; Modrinth once its review ends) |
 | `src/components/home/` | The front page's sections; the hero plays the plugin's own capture (`public/shots/<locale>/status.mp4`) with a pause button |
 | `src/components/gallery/` | `/gallery/` in each language (`GalleryPage`, the header's “Media”): every capture of `public/shots/<locale>/` on a strip that slides one at a time, the game's arrows and the keyboard turning it, thumbnails under it. The front page keeps the best: the recordings one under another, two stills, and a button to the rest |
